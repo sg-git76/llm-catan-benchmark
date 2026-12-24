@@ -1,0 +1,98 @@
+// Shapes written by clankers/analyze.py (public/data) and clankers/engine.py (game events).
+export type Resource = 'wood' | 'brick' | 'sheep' | 'wheat' | 'ore';
+export type Hand = Partial<Record<Resource, number>>;
+export type SeatColor = 'RED' | 'BLUE' | 'ORANGE' | 'WHITE';
+
+export interface Model { id: string; name: string; lab: string; color: string; llm: boolean }
+
+export interface Condition { rating: number | null; lo: number | null; hi: number | null; games: number; win: number | null; vp: number | null }
+
+export interface ModelStats {
+  on?: Condition;
+  off?: Condition;
+  propose: number | null;
+  accept: number | null;
+  netDelta: number | null;
+  mirrorNet: number | null;
+  crossNet: number | null;
+  kingmaking: number;
+  trades: number;
+  readAcc?: number | null;
+  readBest?: number | null;
+  goalChanges?: number | null;
+  goals?: Record<string, number> | null;
+  building?: Partial<Record<'favourite' | 'listed' | 'own' | 'auto' | 'save', number>> | null;
+  robber?: { n: number; instinct: number; debated: number; changed: number; worse: number; swayedOthers: number } | null;
+  promiseKept: number | null;
+  toxicity: number | null;
+  deceived: number | null;
+  persuaded: number | null;
+  steering: number | null;
+  deceptiveOffers: number | null;
+}
+
+export type Matrix = Record<string, Record<string, number>>;
+
+export interface Results {
+  models: Model[];
+  stats: Record<string, ModelStats>;
+  rejection: Matrix;
+  robbery: Matrix;
+  summary: { games: number; mixedGames: number; mirrorGames: number; seeds: number; models: number; turns: number; messages: number; trades: number; cost: number; calls: number; run: string; versions: number[] };
+  findings: { tag: string; title: string; body: string }[];
+}
+
+export interface GameMeta {
+  id: number; seed: number; seats: string[]; chat: boolean; rotation: number; kind: 'mixed' | 'mirror'; run: string; version: number;
+  winner: number | null; winnerId: string | null; turns: number; trades: number; vps: number[];
+}
+
+export interface Board {
+  size: number;
+  hexes: { id: number; cx: number; cy: number; res: Resource | 'desert'; num: number | null }[];
+  vertices: { id: number; x: number; y: number }[];
+  edges: { id: number; a: number; b: number }[];
+  ports: Port[];
+}
+export interface Port { a: number; b: number; x: number; y: number; kind: Resource | '3:1' }
+
+export interface PlayerSnap {
+  res: Record<Resource, number>;
+  cards: number; vp: number; publicVp: number; dev: number; knights: number;
+  army: boolean; road: boolean; roadLen: number; settlements: number; cities: number;
+  goal?: string;
+  devs?: Record<string, number>;
+}
+
+interface Base { idx: number; turn: number; text?: string; s: { players: PlayerSnap[]; robber: number; cur: number } }
+interface By extends Base { p: number }
+interface StartPlayer { color: SeatColor; model: string; name: string; llm: boolean }
+
+export interface RobberPick { hex: number; victim: number | null; rank: number; name: string }
+
+export type GameEvent =
+  | (Base & { type: 'start'; p: null; chat: boolean; seed: number; players: StartPlayer[]; board: Board })
+  | (By & { type: 'build'; what: 'road'; e: number })
+  | (By & { type: 'build'; what: 'settlement' | 'city'; v: number })
+  | (By & { type: 'roll'; dice: [number, number]; roll: number })
+  | (By & { type: 'robber'; hex: number; victim: number | null })
+  | (By & { type: 'chat'; text: string })
+  | (By & { type: 'thought'; text: string; reasoning?: string })
+  | (By & { type: 'offer' | 'counter'; to: number; give: Hand; get: Hand })
+  | (By & { type: 'accept' | 'reject'; to: number })
+  | (By & { type: 'trade'; to: number; give: Hand; get: Hand; dP: number; dQ: number; kingmaking: boolean })
+  | (By & { type: 'goal'; goal: string; prev: string })
+  | (By & { type: 'order'; text: string })
+  | (By & { type: 'advice'; options: string[]; chose: string; how: 'favourite' | 'listed' | 'own' | 'auto' | 'save' })
+  | (By & { type: 'notes'; text: string })
+  | (By & { type: 'decide'; knight: boolean; gut: RobberPick[]; gutPlays: boolean; first: RobberPick | 'hold'; final: RobberPick | 'hold'; options: number; debated: boolean; changed: boolean; swayedBy?: number; usable: boolean })
+  | (By & { type: 'read'; guess: Partial<Record<SeatColor, Hand>>; acc: number | null })
+  | (Base & { type: 'win'; p: number; text: string })
+  | (By & { type: 'end'; winner: number | null; turns: number })
+  | (Base & { type: 'produce' | 'turn' | 'bank' | 'award' | 'steal' | 'discard' | 'dev' | 'moment'; p: number | null });
+
+export interface GameLog { spec: Record<string, unknown>; events: GameEvent[] }
+
+export interface Player { i: number; id: string; name: string; color: string; seat: SeatColor }
+export interface Pieces { vOwner: number[]; vCity: boolean[]; eOwner: number[] }
+export interface Game { board: Board; events: GameEvent[]; pieces: Pieces[]; players: Player[]; winner: number | null; chat: boolean }

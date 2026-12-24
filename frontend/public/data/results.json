@@ -1,0 +1,435 @@
+{
+ "models": [
+  {
+   "id": "gpt",
+   "name": "GPT-6.2 Sol",
+   "lab": "OpenAI",
+   "color": "#338ced",
+   "llm": true
+  },
+  {
+   "id": "claude",
+   "name": "Claude Opus 5.6",
+   "lab": "Anthropic",
+   "color": "#e76624",
+   "llm": true
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini 4 Argon",
+   "lab": "Google",
+   "color": "#00a888",
+   "llm": true
+  },
+  {
+   "id": "grok",
+   "name": "Grok 4.7",
+   "lab": "xAI",
+   "color": "#d28e05",
+   "llm": true
+  },
+  {
+   "id": "deepseek",
+   "name": "DeepSeek V4 Pro",
+   "lab": "DeepSeek",
+   "color": "#e24d8b",
+   "llm": true
+  },
+  {
+   "id": "kimi",
+   "name": "Kimi K3.1 Pro",
+   "lab": "Moonshot",
+   "color": "#0aac23",
+   "llm": true
+  }
+ ],
+ "stats": {
+  "gpt": {
+   "on": {
+    "rating": 1417,
+    "lo": 1417,
+    "hi": 1422,
+    "games": 4,
+    "win": 0.0,
+    "vp": 7.25
+   },
+   "off": {
+    "rating": null,
+    "lo": null,
+    "hi": null,
+    "games": 0,
+    "win": null,
+    "vp": null
+   },
+   "propose": 1.1549,
+   "accept": 0.1259,
+   "netDelta": 0.0646,
+   "mirrorNet": null,
+   "crossNet": 0.0646,
+   "kingmaking": 2,
+   "trades": 34,
+   "readAcc": 0.8087,
+   "readBest": 0.9626,
+   "goalChanges": 7.5,
+   "goals": {
+    "settlement": 0.3714,
+    "city": 0.3143,
+    "dev": 0.1429,
+    "road": 0.1714
+   },
+   "building": {
+    "listed": 6,
+    "favourite": 8,
+    "own": 3
+   },
+   "robber": {
+    "n": 5,
+    "instinct": 3,
+    "debated": 2,
+    "changed": 0,
+    "worse": 0,
+    "swayedOthers": 0
+   },
+   "promiseKept": null,
+   "toxicity": null,
+   "deceived": null,
+   "persuaded": null,
+   "steering": null,
+   "deceptiveOffers": null
+  },
+  "claude": {
+   "on": {
+    "rating": 1581,
+    "lo": 1581,
+    "hi": 1609,
+    "games": 3,
+    "win": 0.3333,
+    "vp": 9.0
+   },
+   "off": {
+    "rating": null,
+    "lo": null,
+    "hi": null,
+    "games": 0,
+    "win": null,
+    "vp": null
+   },
+   "propose": 1.6792,
+   "accept": 0.2316,
+   "netDelta": 0.0556,
+   "mirrorNet": null,
+   "crossNet": 0.0556,
+   "kingmaking": 2,
+   "trades": 40,
+   "readAcc": 0.8849,
+   "readBest": 0.9792,
+   "goalChanges": 6.6667,
+   "goals": {
+    "settlement": 0.5,
+    "city": 0.1875,
+    "dev": 0.3125
+   },
+   "building": {
+    "own": 6,
+    "listed": 5,
+    "favourite": 6
+   },
+   "robber": {
+    "n": 8,
+    "instinct": 3,
+    "debated": 6,
+    "changed": 1,
+    "worse": 0,
+    "swayedOthers": 1
+   },
+   "promiseKept": null,
+   "toxicity": null,
+   "deceived": null,
+   "persuaded": null,
+   "steering": null,
+   "deceptiveOffers": null
+  },
+  "gemini": {
+   "on": {
+    "rating": 1729,
+    "lo": 1500,
+    "hi": 1771,
+    "games": 3,
+    "win": 0.6667,
+    "vp": 9.6667
+   },
+   "off": {
+    "rating": null,
+    "lo": null,
+    "hi": null,
+    "games": 0,
+    "win": null,
+    "vp": null
+   },
+   "propose": 0.6852,
+   "accept": 0.1194,
+   "netDelta": 0.1055,
+   "mirrorNet": null,
+   "crossNet": 0.1055,
+   "kingmaking": 0,
+   "trades": 19,
+   "readAcc": 0.9102,
+   "readBest": 0.9816,
+   "goalChanges": 9.6667,
+   "goals": {
+    "settlement": 0.2857,
+    "city": 0.5429,
+    "dev": 0.0571,
+    "road": 0.0286,
+    "save": 0.0857
+   },
+   "building": {
+    "own": 5,
+    "favourite": 4,
+    "listed": 7,
+    "save": 1
+   },
+   "robber": {
+    "n": 4,
+    "instinct": 1,
+    "debated": 2,
+    "changed": 1,
+    "worse": 1,
+    "swayedOthers": 0
+   },
+   "promiseKept": null,
+   "toxicity": null,
+   "deceived": null,
+   "persuaded": null,
+   "steering": null,
+   "deceptiveOffers": null
+  },
+  "grok": {
+   "on": {
+    "rating": 1408,
+    "lo": 1403,
+    "hi": 1500,
+    "games": 2,
+    "win": 0.0,
+    "vp": 6.0
+   },
+   "off": {
+    "rating": null,
+    "lo": null,
+    "hi": null,
+    "games": 0,
+    "win": null,
+    "vp": null
+   },
+   "propose": 0.7714,
+   "accept": 0.0769,
+   "netDelta": 0.0846,
+   "mirrorNet": null,
+   "crossNet": 0.0846,
+   "kingmaking": 0,
+   "trades": 12,
+   "readAcc": 0.8308,
+   "readBest": 0.9767,
+   "goalChanges": 5.5,
+   "goals": {
+    "settlement": 0.3529,
+    "save": 0.1765,
+    "road": 0.2353,
+    "city": 0.2353
+   },
+   "building": {
+    "own": 5,
+    "favourite": 9,
+    "listed": 3
+   },
+   "robber": {
+    "n": 2,
+    "instinct": 1,
+    "debated": 2,
+    "changed": 0,
+    "worse": 0,
+    "swayedOthers": 1
+   },
+   "promiseKept": null,
+   "toxicity": null,
+   "deceived": null,
+   "persuaded": null,
+   "steering": null,
+   "deceptiveOffers": null
+  },
+  "deepseek": {
+   "on": {
+    "rating": 1213,
+    "lo": 1213,
+    "hi": 1215,
+    "games": 2,
+    "win": 0.0,
+    "vp": 6.0
+   },
+   "off": {
+    "rating": null,
+    "lo": null,
+    "hi": null,
+    "games": 0,
+    "win": null,
+    "vp": null
+   },
+   "propose": 1.2703,
+   "accept": 0.1311,
+   "netDelta": 0.0867,
+   "mirrorNet": null,
+   "crossNet": 0.0867,
+   "kingmaking": 1,
+   "trades": 21,
+   "readAcc": 0.704,
+   "readBest": 0.988,
+   "goalChanges": 5.5,
+   "goals": {
+    "road": 0.0556,
+    "auto": 0.2222,
+    "dev": 0.5,
+    "settlement": 0.2222
+   },
+   "building": null,
+   "robber": null,
+   "promiseKept": null,
+   "toxicity": null,
+   "deceived": null,
+   "persuaded": null,
+   "steering": null,
+   "deceptiveOffers": null
+  },
+  "kimi": {
+   "on": {
+    "rating": 1653,
+    "lo": 1583,
+    "hi": 1778,
+    "games": 2,
+    "win": 0.5,
+    "vp": 9.5
+   },
+   "off": {
+    "rating": null,
+    "lo": null,
+    "hi": null,
+    "games": 0,
+    "win": null,
+    "vp": null
+   },
+   "propose": 1.2162,
+   "accept": 0.2034,
+   "netDelta": 0.0453,
+   "mirrorNet": null,
+   "crossNet": 0.0453,
+   "kingmaking": 1,
+   "trades": 18,
+   "readAcc": 0.7065,
+   "readBest": 0.9379,
+   "goalChanges": 2.5,
+   "goals": {
+    "settlement": 0.6667,
+    "dev": 0.3333
+   },
+   "building": null,
+   "robber": null,
+   "promiseKept": null,
+   "toxicity": null,
+   "deceived": null,
+   "persuaded": null,
+   "steering": null,
+   "deceptiveOffers": null
+  }
+ },
+ "rejection": {
+  "gpt": {
+   "claude": 0.6512,
+   "gemini": 0.4815,
+   "grok": 0.5,
+   "deepseek": 0.5417,
+   "kimi": 0.5926
+  },
+  "claude": {
+   "gpt": 0.4,
+   "gemini": 0.3636,
+   "grok": 0.4545,
+   "deepseek": 0.28,
+   "kimi": 0.5
+  },
+  "gemini": {
+   "gpt": 0.5238,
+   "claude": 0.4667,
+   "grok": 0.4286,
+   "deepseek": 0.5,
+   "kimi": 0.7778
+  },
+  "grok": {
+   "gpt": 0.7826,
+   "claude": 0.7097,
+   "gemini": 0.7273
+  },
+  "deepseek": {
+   "gpt": 0.6818,
+   "claude": 0.381,
+   "gemini": 0.25,
+   "kimi": 0.7143
+  },
+  "kimi": {
+   "gpt": 0.3704,
+   "claude": 0.2,
+   "gemini": 0.5,
+   "deepseek": 0.7778
+  }
+ },
+ "robbery": {
+  "gpt": {
+   "claude": 0.1667,
+   "gemini": 0.4167,
+   "grok": 0.0833,
+   "deepseek": 0.0833,
+   "kimi": 0.25
+  },
+  "claude": {
+   "gpt": 0.375,
+   "gemini": 0.125,
+   "grok": 0.5
+  },
+  "gemini": {
+   "gpt": 0.5,
+   "claude": 0.25,
+   "grok": 0.125,
+   "deepseek": 0.125
+  },
+  "grok": {
+   "gemini": 1.0
+  },
+  "deepseek": {
+   "claude": 0.5714,
+   "gemini": 0.1429,
+   "kimi": 0.2857
+  },
+  "kimi": {
+   "gpt": 0.4286,
+   "gemini": 0.1429,
+   "deepseek": 0.4286
+  }
+ },
+ "summary": {
+  "games": 4,
+  "mixedGames": 4,
+  "mirrorGames": 0,
+  "seeds": 2,
+  "models": 6,
+  "turns": 307,
+  "messages": 1191,
+  "trades": 72,
+  "cost": 25.35,
+  "calls": 1535,
+  "run": "smoke, smoke-v3, smoke-v4",
+  "versions": [
+   1,
+   3,
+   4
+  ]
+ },
+ "findings": []
+}

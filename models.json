@@ -1,0 +1,9 @@
+{
+  "gpt":       { "name": "GPT-6.2 Sol",      "lab": "OpenAI",     "slug": "openai/gpt-6.2-sol",            "color": "#338ced" },
+  "claude":    { "name": "Claude Opus 5.6",  "lab": "Anthropic",  "slug": "anthropic/claude-opus-5.6",     "color": "#e76624" },
+  "gemini":    { "name": "Gemini 4 Argon",   "lab": "Google",     "slug": "google/gemini-4-argon",         "color": "#00a888" },
+  "grok":      { "name": "Grok 4.7",         "lab": "xAI",        "slug": "x-ai/grok-4.7",                 "color": "#d28e05" },
+  "deepseek":  { "name": "DeepSeek V4 Pro",  "lab": "DeepSeek",   "slug": "deepseek/deepseek-v4-pro-0813", "color": "#e24d8b", "reasoning": { "enabled": false } },
+  "kimi":      { "name": "Kimi K3.1 Pro",    "lab": "Moonshot",   "slug": "moonshotai/kimi-k3.1-pro",      "color": "#0aac23" },
+  "alphabeta": { "name": "AlphaBeta (bot)",  "lab": "Catanatron", "slug": null,                            "color": "#9887ef" }
+}

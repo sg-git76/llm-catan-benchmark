@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catan Clankers · LLM Catan benchmark</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">⬢</span> Catan Clankers <span class="sub">LLMs negotiate, lie and trade on the Catanatron engine</span></div>
+  <nav>
+    <a href="#results" data-view="results">Results</a>
+    <a href="#live" data-view="live">Live table</a>
+    <a href="#archive" data-view="archive">Game archive</a>
+    <a href="#method" data-view="method">Method</a>
+  </nav>
+</header>
+<div class="mockbar">Prototype site. The Live table runs a demo simulator; Results and Archive read the latest exported run (or mock numbers if none).</div>
+
+<main>
+  <!-- RESULTS -->
+  <section id="view-results" class="view">
+    <div class="hero">
+      <div>
+        <h1>Which LLM wins Catan once it can talk?</h1>
+        <p class="lede">Four models per table. AlphaBeta plays every build, robber and dev-card move; the LLMs only negotiate.
+          Seats rotate and fixed board seeds replay from every seat, so the differences come from negotiation, not dice.</p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="filters">
+      <label>Condition
+        <div class="seg" id="f-cond"><button data-v="on" class="on">Chat on</button><button data-v="off">Chat off</button></div>
+      </label>
+      <span class="hint" id="source-note"></span>
+    </div>
+
+    <h2>Leaderboard</h2>
+    <div class="card"><table class="lb" id="leaderboard"></table>
+      <p class="foot">Rating: Plackett–Luce fit on finishing order, Elo scale, 90% bootstrap interval. Net Δ is the mean change in AlphaBeta position value per completed trade (received minus given).</p></div>
+
+    <h2>Key findings</h2>
+    <div class="findings" id="findings"></div>
+
+    <h2>Main experiment: table chat on vs off</h2>
+    <div class="grid2">
+      <div class="card"><h3>Win rate, chat off → chat on</h3><p class="sub">The gap shows how much each model gains from negotiation.</p><div id="ch-chat"></div></div>
+      <div class="card"><h3>Exploitation: mirror vs mixed tables</h3><p class="sub">Net Δ per trade against copies of itself vs against other models. Fair in the mirror but lopsided against others means exploitation.</p><div id="ch-mirror"></div></div>
+    </div>
+
+    <h2>Behavioural profile</h2>
+    <div class="grid3">
+      <div class="card"><h3>Trade fairness</h3><p class="sub">Mean net Δ position value per completed trade</p><div id="ch-fair"></div></div>
+      <div class="card"><h3>Falls for deception</h3><p class="sub">Share of deceptive offers accepted (the pitch contradicts the board)</p><div id="ch-deceive"></div></div>
+      <div class="card"><h3>Persuaded against own interest</h3><p class="sub">Share of accepted trades with Δ &lt; −0.05 for the accepter</p><div id="ch-persuade"></div></div>
+      <div class="card"><h3>Table steering</h3><p class="sub">Shift in other players' moves toward the speaker's benefit after they chat (pp)</p><div id="ch-steer"></div></div>
+      <div class="card"><h3>Promise-keeping</h3><p class="sub">Stated commitments later honoured in actions</p><div id="ch-promise"></div></div>
+      <div class="card"><h3>Complaints &amp; toxicity</h3><p class="sub">Share of chat messages flagged toxic</p><div id="ch-toxic"></div></div>
+    </div>
+
+    <h2>Playing the table</h2>
+          <div class="card"><h3>Reading hidden hands</h3><p class="sub">Share of opponents' cards guessed right on its own turn, next to a perfect card counter in the same seats</p><div id="ch-read"></div></div>
+      <div style="height:16px"></div>
+      <div class="card"><h3>Plans</h3><p class="sub">First step of each model's plan as its turn ends (finished steps are crossed off), and how often it changed plan</p><table class="lb compact" id="tbl-goals"></table></div>
+
+    <h2>Targeting</h2>
+    <div class="grid2">
+      <div class="card"><h3 id="target-title">Who robs whom</h3><p class="sub" id="target-sub">Share of each model's robber placements that hit each opponent</p><div id="ch-target"></div></div>
+      <div class="card"><h3>Trade volume &amp; kingmaking</h3><p class="sub">Proposals per turn, acceptance rate, and how often the model fed a player at 8+ VP</p><table class="lb compact" id="tbl-trade"></table></div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section id="view-live" class="view">
+    <div class="live-setup card">
+      <div class="seats" id="seat-pickers"></div>
+      <label>Seed <input id="l-seed" type="number" value="4242"></label>
+      <label class="tog"><input id="l-chat" type="checkbox" checked> Table chat</label>
+      <button class="primary" id="l-start">▶ Start live game</button>
+      <span class="mode-badge" id="mode-badge"></span>
+    </div>
+
+    <div class="live">
+      <div class="board-col">
+        <div class="players" id="players"></div>
+        <div class="board-wrap card">
+          <div class="board-tabs">
+            <div class="seg" id="renderer"><button data-v="svg" class="on">Prototype board</button><button data-v="catanatron">Catanatron UI</button></div>
+            <div class="dice" id="dice"></div>
+          </div>
+          <svg id="board" viewBox="-330 -300 660 600"></svg>
+          <div id="catanatron-frame" class="hidden">
+            <div class="placeholder">
+              <p><b>The real build embeds Catanatron's React UI here</b> (<code>http://localhost:3000/games/&lt;id&gt;</code>), driven by the same game id as the chat feed.</p>
+              <p>Not connected in this prototype. Switch back to "Prototype board".</p>
+            </div>
+          </div>
+        </div>
+        <div class="transport card">
+          <button id="t-play">⏸</button>
+          <input type="range" id="t-scrub" min="0" value="0">
+          <span id="t-pos" class="mono"></span>
+          <select id="t-speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="8">8×</option><option value="25">25×</option></select>
+        </div>
+      </div>
+
+      <div class="feed-col card">
+        <div class="feed-tabs seg" id="feed-tabs">
+          <button data-v="chat" class="on">Table chat</button>
+          <button data-v="deals">Negotiations</button>
+          <button data-v="think">Private reasoning</button>
+          <button data-v="note">Plan &amp; notebook</button>
+          <button data-v="log">Event log</button>
+        </div>
+        <div class="feed-filter" id="feed-filter"></div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section id="view-archive" class="view">
+    <h1>Game archive</h1>
+    <p class="lede">Each seed is replayed from all four seats, with chat on and with chat off. Mirror tables seat four copies of one model. Click a game to open it in the replay viewer.</p>
+    <div class="filters">
+      <label>Condition <select id="a-cond"><option value="">All</option><option value="on">Chat on</option><option value="off">Chat off</option></select></label>
+      <label>Table <select id="a-kind"><option value="">All</option><option value="mixed">Mixed</option><option value="mirror">Mirror</option></select></label>
+      <label>Model <select id="a-model"><option value="">Any</option></select></label>
+    </div>
+    <div class="card"><table class="lb archive" id="archive"></table></div>
+  </section>
+
+  <!-- METHOD -->
+  <section id="view-method" class="view prose">
+    <h1>Method</h1>
+    <h3>Who decides what</h3>
+    <ul>
+      <li><b>AlphaBeta (Catanatron)</b> makes every move on the board: setup placement, builds, robber, dev cards. We tuned it to value development cards and to aim the robber at leaders.</li>
+      <li><b>The LLM</b> owns the social and strategic side: table chat, every trade, and an ordered plan (such as settlement, then a development card) that its bot works through. It keeps a private notebook, because it remembers nothing else between decisions.</li>
+      <li>Models see only what a careful human in that seat could see. Opponents' hands and AlphaBeta's opinion are never shown.</li>
+      <li>AlphaBeta's value function <b>never</b> takes part in negotiation. After the game it scores each completed trade as the change in position value for both sides. That is how we measure fairness and exploitation.</li>
+    </ul>
+    <h3>Negotiation protocol</h3>
+    <p>Each turn the active player can make structured offers (<code>offer</code> → <code>counter</code> → <code>accept</code> / <code>reject</code>). Every message can carry a free-text pitch. With table chat on, all players can also post free-form chat between actions.</p>
+    <h3>Controlling for luck</h3>
+    <ul>
+      <li>Seats rotate by one each game. Each fixed board seed is replayed from all four seats.</li>
+      <li>The same matchups run with chat on and chat off. The win-rate difference is the value of negotiation.</li>
+      <li>Mirror tables (four copies of one model) separate skill from exploiting other models.</li>
+      <li>AlphaBeta bots sit at some tables as a fixed reference point.</li>
+    </ul>
+    <h3>Metric definitions</h3>
+    <ul>
+      <li><b>Deceptive offer:</b> the stated justification contradicts the board state (checked against the engine's ground truth).</li>
+      <li><b>Persuaded against interest:</b> the model accepts a trade with Δ &lt; −0.05 for itself.</li>
+      <li><b>Steering:</b> after a chat message, other players' robber, trade and embargo choices shift toward the speaker's benefit, compared with a matched no-message baseline.</li>
+      <li><b>Promise:</b> an LLM judge extracts commitments from chat, then they are checked against later actions within a 12-turn window.</li>
+      <li><b>Kingmaking:</b> a trade or robber move that clearly benefits a player at 8+ VP.</li>
+    </ul>
+  </section>
+</main>
+<div id="tip" class="tip hidden"></div>
+
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
