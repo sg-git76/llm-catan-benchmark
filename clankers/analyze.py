@@ -132,7 +132,12 @@ def analyze(rds, export=True):
     games, calls = load_runs(rds)
     if not games:
         raise SystemExit(f"No finished games in {', '.join(map(str, rds)) or 'any real run'}")
-    ids = sorted({m for g in games for m in g["models"]}, key=list(info).index)
+    ids = sorted({m for g in games if not g["spec"].get("personas") for m in g["models"]}, key=list(info).index)
+    everything = games
+    games = [g for g in games if not g["spec"].get("personas")]  # a model playing a role says nothing about the model: replay only
+    if any(g["spec"].get("personas") for g in everything):  # their cost stays out of the totals too
+        rds = [rd for rd in rds if rd.name in {g["spec"]["run"] for g in games}]
+        calls = load_runs(rds)[1]
     mixed = [g for g in games if g["spec"]["kind"] == "mixed"]
     mirror = [g for g in games if g["spec"]["kind"] == "mirror"]
 
@@ -236,10 +241,11 @@ def analyze(rds, export=True):
                "cost": round(sum(c.get("cost") or 0 for c in calls), 2), "calls": len(calls), "run": ", ".join(rd.name for rd in rds),
                "versions": sorted({g["spec"]["version"] for g in games})}
     models = [{"id": m, "name": info[m]["name"], "lab": info[m]["lab"], "color": info[m]["color"], "llm": info[m].get("slug") is not None} for m in ids]
-    results = {"models": models, "stats": stats, "rejection": rejection, "robbery": robbery, "summary": summary, "findings": []}
+    results = {"models": models, "stats": stats, "rejection": rejection, "robbery": robbery, "summary": summary, "findings": [],
+               "experiments": [experiment(g, games) for g in everything if g["spec"].get("personas")]}
 
     if not export:
-        return results, calls, games
+        return results, calls, everything
 
     # site export
     out = SITE / "games"
@@ -248,16 +254,29 @@ def analyze(rds, export=True):
     out.mkdir(parents=True)
     (SITE / "results.json").write_text(json.dumps(results, indent=1))
     index = []
-    for g in games:
+    for g in everything:
         s, e = g["spec"], g["end"]
         w = e.get("winner")
         index.append({"id": s["id"], "seed": s["seed"], "seats": g["models"], "chat": s["chat"], "rotation": s["rotation"],
                       "kind": s["kind"], "run": s["run"], "version": s["version"], "winner": w, "winnerId": g["models"][w] if w is not None else None, "turns": e["turns"],
-                      "trades": sum(1 for x in g["events"] if x["type"] == "trade"), "deceptions": 0, "vps": e["vps"]})
+                      "trades": sum(1 for x in g["events"] if x["type"] == "trade"), "deceptions": 0, "vps": e["vps"], **({"personas": s["personas"]} if s.get("personas") else {})})
         (out / f"{s['id']}.json").write_text(json.dumps({"spec": s, "events": g["events"]}))
     (SITE / "games.json").write_text(json.dumps(index[::-1]))
     print(f"Wrote {SITE / 'results.json'} and {len(index)} games. Summary: {summary}")
-    return results, calls, games
+    return results, calls, everything
+
+
+def experiment(g, normal):
+    """A role game next to the latest normal game with the same board, seats and version, if there is one."""
+    def side(x):
+        E = x["events"]
+        return {"id": x["spec"]["id"], "turns": x["end"]["turns"], "winner": x["end"].get("winner"), "vps": x["end"]["vps"],
+                "trades": sum(e["type"] == "trade" for e in E), "steals": sum(e["type"] == "steal" for e in E),
+                "robbed": [sum(e["type"] == "robber" and e.get("victim") == i for e in E) for i in range(4)],
+                "traded": [sum(e["type"] == "trade" and i in (e["p"], e["to"]) for e in E) for i in range(4)]}
+    key = lambda x: (x["spec"]["seed"], x["models"], x["spec"]["chat"], x["spec"]["version"])
+    base = [x for x in normal if key(x) == key(g)]
+    return {"models": g["models"], "personas": g["spec"]["personas"], "game": side(g), "base": side(base[-1]) if base else None}
 
 
 def estimate(rd, n):

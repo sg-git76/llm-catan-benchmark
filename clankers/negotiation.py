@@ -8,7 +8,7 @@ from catanatron.models.enums import Action, ActionPrompt, ActionType, RESOURCES
 from catanatron.players.value import DEFAULT_WEIGHTS, base_fn
 
 from .advice import build_instinct, compare, options
-from .agents import CHAT_OFF, CHAT_ON, FLOOR, INSTINCT, LOBBY, MENTIONED, ORDERS, PROPOSE, REACT, USE_CARD, RESPOND, ROBBER, ROBBER_FINAL, ROBBER_TALK, SYSTEM
+from .agents import CHAT_OFF, CHAT_ON, FLOOR, INSTINCT, LOBBY, MENTIONED, ORDERS, PERSONAS, PROPOSE, REACT, USE_CARD, RESPOND, ROBBER, ROBBER_FINAL, ROBBER_TALK, SYSTEM
 from .builder import robber_instinct
 from .memory import overlap
 from .orders import CARDS, clean_plan, clean_spots
@@ -55,7 +55,25 @@ class Negotiator:
 
     def system(self, color):
         return SYSTEM.format(color=color.value, chat_rules=CHAT_ON if self.g.chat else CHAT_OFF,
-                             talk_role="table talk, " if self.g.chat else "")
+                             talk_role="table talk, " if self.g.chat else "",
+                             persona=PERSONAS.get(self.persona(color), ""))
+
+    def persona(self, color):
+        return self.g.spec.get("personas", {}).get(self.g.seat(color).model)
+
+    def treatment(self, color):
+        """Public facts only: who robbed this player, traded with it or turned it down."""
+        me, L = self.g.idx(color), []
+        for other in self.g.order:
+            if other == color:
+                continue
+            p, evs = self.g.idx(other), self.g.events
+            robbed = [f"T{e['turn']}" for e in evs if e["type"] == "robber" and e["p"] == p and e.get("victim") == me]
+            deals = sum(e["type"] == "trade" and {e["p"], e["to"]} == {p, me} for e in evs)
+            refused = sum(e["type"] == "reject" and e["p"] == p and e["to"] == me for e in evs)
+            L.append(f"- {other.value}: robbed you {len(robbed)} time{'s' * (len(robbed) != 1)}{' (' + ', '.join(robbed) + ')' if robbed else ''}; "
+                     f"made {deals} trade{'s' * (deals != 1)} with you; turned down {refused} of your offers")
+        return "HOW THE OTHERS HAVE TREATED YOU (facts from the game):\n" + "\n".join(L) + "\n\n"
 
     async def ask(self, color, kind, prompt, **extra):
         seat = self.g.seat(color)
@@ -65,6 +83,8 @@ class Negotiator:
         ctx = {"game": self.g.spec["id"], "turn": st.num_turns, "seat": color.value, "hand": hand(st, color),
                "chat": self.g.chat, "others": others, "leader": lead.value, **extra}
         user = observation(self.g, color) + "\n\n" + prompt
+        if self.persona(color) == "pride":
+            user = user.replace("YOUR PRIVATE NOTEBOOK", self.treatment(color) + "YOUR PRIVATE NOTEBOOK", 1)
         seat.seen = len(self.g.public)
         self.named.pop(color, None)  # it sees the chat now and can answer in this reply
         out = await seat.agent.ask(self.system(color), user, kind, ctx)

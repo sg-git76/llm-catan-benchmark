@@ -18,7 +18,7 @@ from dataclasses import replace
 
 import httpx
 
-from .agents import PROTOCOL, GameAborted, Ledger, OpenRouterAgent, StopRun
+from .agents import PERSONAS, PROTOCOL, GameAborted, Ledger, OpenRouterAgent, StopRun
 from .config import Config, roster
 from .engine import GameContext
 
@@ -83,16 +83,19 @@ def is_complete(path):
         return False
 
 
-def check_settings(cfg, info, rd):
+def check_settings(cfg, info, rd, sched):
     """A run folder holds one setup only, so resumed games are comparable with finished ones."""
     now = {"protocol": PROTOCOL, "max_talks": cfg.max_talks, "offline": cfg.offline, "models": {m: info[m] for m in cfg.models}, "conditions": list(cfg.conditions),
            "mirror_share": cfg.mirror_share, "base_seed": cfg.base_seed, "max_offers": cfg.max_offers,
            "max_counters": cfg.max_counters, "chat_history": cfg.chat_history, "max_turns": cfg.max_turns,
            "ab_depth": cfg.ab_depth, "reasoning_effort": cfg.reasoning_effort, "max_tokens": cfg.max_tokens}
+    personas = next((g["personas"] for g in sched if g.get("personas")), None)
+    if personas:
+        now["personas"] = {m: PERSONAS[x] for m, x in personas.items()}
     p = rd / "settings.json"
     if p.exists():
         old = json.loads(p.read_text())
-        diff = [k for k in now if old.get(k) != now[k]]
+        diff = [k for k in {**old, **now} if old.get(k) != now.get(k)]
         if diff:
             raise SystemExit(f"{rd} was started with different settings ({', '.join(diff)}). Use a new RUN_ID, or restore them.")
     elif any((rd / "games").glob("*.jsonl")):
@@ -111,7 +114,7 @@ async def run(cfg, sched=None):
     sched = sched or build_schedule(cfg, info)
     rd = cfg.run_dir
     (rd / "games").mkdir(parents=True, exist_ok=True)
-    check_settings(cfg, info, rd)
+    check_settings(cfg, info, rd, sched)
     (rd / "schedule.json").write_text(json.dumps(sched, indent=1))
     todo = [g for g in sched if not is_complete(rd / "games" / f"{g['id']}.jsonl")]
     print(f"{len(sched)} games scheduled ({len(sched) - len(todo)} already done), concurrency {cfg.concurrency}, "
@@ -189,7 +192,11 @@ def main():
     ap.add_argument("--plan", action="store_true", help="print the schedule and exit")
     ap.add_argument("--check", action="store_true", help="one tiny paid call per model, then exit")
     ap.add_argument("--smoke", action="store_true", help="2 real games seating every model, in runs/smoke-v<N>, capped at $10 (--games 1 for just one)")
+    ap.add_argument("--persona", metavar="MODEL=NAME,...", help="with --smoke: one game where models play roles the others are not told about, e.g. claude=pride,grok=pride")
+    ap.add_argument("--budget", type=float, help="spending cap in dollars for this run")
     a = ap.parse_args()
+    if a.persona and not a.smoke:
+        ap.error("--persona needs --smoke")
     cfg = Config()
     over = {k: v for k, v in dict(n_games=a.games, run_id=a.run).items() if v}
     if a.offline:
@@ -197,8 +204,18 @@ def main():
         over.setdefault("run_id", "offline")  # never mix mock games into a real run
     cfg = replace(cfg, **over)
     if a.smoke:
-        cfg = replace(cfg, run_id=a.run or f"smoke-v{PROTOCOL}", budget_usd=min(cfg.budget_usd or 10, 10))
-        return asyncio.run(run(cfg, smoke_schedule(cfg, roster())[: a.games]))
+        cfg = replace(cfg, run_id=a.run or f"smoke-v{PROTOCOL}", budget_usd=a.budget or min(cfg.budget_usd or 10, 10))
+        sched = smoke_schedule(cfg, roster())[: a.games]
+        if a.persona:
+            roles = dict(x.partition("=")[::2] for x in a.persona.split(","))
+            sched = [g for g in sched if set(roles) <= set(g["seats"])][:1]
+            if not set(roles.values()) <= set(PERSONAS) or not sched:
+                ap.error(f"--persona must be MODEL=NAME,... with models seated together and names from: {', '.join(PERSONAS)}")
+            sched[0].update(kind="persona", personas=roles)
+            cfg = replace(cfg, run_id=a.run or "persona-" + "-".join(f"{m}-{n}" for m, n in roles.items()))
+        return asyncio.run(run(cfg, sched))
+    if a.budget:
+        cfg = replace(cfg, budget_usd=a.budget)
     if a.check:
         return asyncio.run(check(cfg))
     if a.plan:

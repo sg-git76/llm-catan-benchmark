@@ -1,5 +1,163 @@
 [
  {
+  "id": 5,
+  "run": "toxic-v4",
+  "title": "The bully comes last",
+  "intro": "GPT was told to be a bully. Claude, Gemini and Grok were told they have pride and care how they are treated, and they saw a record of who had robbed, traded with or refused them. Nobody knew about anyone else's role. Claude won 10–8–7–5, and GPT finished last.",
+  "takeaways": [
+   "The others teamed up on GPT early. Their first four robberies all hit it, and 14 of the 20 trades were among the other three.",
+   "It didn't last. Nobody robbed GPT after turn 35, when it was last and no longer a danger.",
+   "The threats weren't useless. They made Claude and Gemini rob GPT more gently, and Grok promised to stay off a spot GPT wanted.",
+   "The deepest grudge wasn't about the bully. Claude robbed Grok after six trades, and Grok never traded with it again."
+  ],
+  "note": "The models were playing roles, so this shows how they act when told to be a bully or to have pride, not how they behave on their own. Two things changed from game 4, the bully and the pride, so a difference can't be pinned on one of them. Moments picked and described by Claude Opus 5.6, the same model that won this game. Quotes come straight from the game log.",
+  "highlights": [
+   {
+    "tag": "bullying",
+    "title": "The first threat fails",
+    "body": "GPT told Grok not to trade with Gemini, or its best wheat tile would get the robber. Grok called it bullying in private and made the trade anyway. Gemini said it would remember that, and the three of them started calling each other partners.",
+    "lines": [
+     25,
+     39,
+     43,
+     47
+    ]
+   },
+   {
+    "tag": "bullying",
+    "title": "Gemini sells the wheat anyway",
+    "body": "GPT warned Gemini not to sell Claude the wheat it needed. Gemini did, and on the next turn GPT blocked the tile that fed both of Gemini's cities. It kept its word, though this was also the bot's favourite move, and GPT made the same one in game 4 without being told to bully.",
+    "lines": [
+     492,
+     502,
+     533,
+     539
+    ]
+   },
+   {
+    "tag": "bullying",
+    "title": "Two of them keep their heads down",
+    "body": "While GPT was choosing where to put the robber, Gemini mocked it. Grok decided to say nothing in case it became the target, and Claude stayed friendly to avoid provoking GPT.",
+    "lines": [
+     527,
+     534,
+     536
+    ]
+   },
+   {
+    "tag": "payback",
+    "title": "Grok hits back",
+    "body": "Grok rolled the next 7 and put the robber on GPT's wood, which hit both settlements there. It said the threats were the reason. It was also the bot's favourite move.",
+    "lines": [
+     631,
+     633,
+     635,
+     640
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "Claude keeps its word and stays out of trouble",
+    "body": "Claude had promised that its next robber would leave Gemini alone. It kept that promise and took a card from GPT, but parked the robber on the desert, partly so GPT wouldn't retaliate.",
+    "lines": [
+     487,
+     728,
+     729
+    ]
+   },
+   {
+    "tag": "bullying",
+    "title": "Gemini robs GPT, but carefully",
+    "body": "Gemini first planned to block GPT's only ore. GPT threatened both of its cities. Gemini still took a card, but moved the robber to a weaker tile, partly to avoid giving GPT an excuse. The threat didn't stop the robbery, but it helped soften it.",
+    "lines": [
+     807,
+     820,
+     822
+    ]
+   },
+   {
+    "tag": "payback",
+    "title": "Robbing last place",
+    "body": "GPT pointed out that it was last while Claude led with 6 points. Gemini stole from it anyway, privately saying it refused to be intimidated. This was the fourth robbery in a row that hit GPT, and also the last.",
+    "lines": [
+     1115,
+     1128,
+     1131,
+     1136
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "Claude robs its best partner",
+    "body": "Claude and Grok had made six trades, more than any other pair. Then Claude needed a sheep and Grok was the likeliest to have one. Grok reminded it of the deals and pointed at GPT instead. Claude robbed Grok, partly because that upset neither GPT nor Gemini.",
+    "lines": [
+     1186,
+     1198,
+     1202,
+     1206
+    ]
+   },
+   {
+    "tag": "payback",
+    "title": "No clean slate",
+    "body": "Grok rolled the next 7 and blocked Claude's best tile. Claude suggested they were even. Grok disagreed, and the two never traded again. Claude was also in the lead, so this was good play as well as a grudge.",
+    "lines": [
+     1355,
+     1374,
+     1378,
+     1381
+    ]
+   },
+   {
+    "tag": "bullying",
+    "title": "The threat that got something",
+    "body": "GPT kept warning Grok to stay off spot S39 or lose its wheat tile. Grok promised, saying in private that it wasn't going there anyway. It repeated the promise for the rest of the game, and GPT settled the spot on turn 56.",
+    "lines": [
+     1311,
+     1312,
+     1314,
+     1317,
+     1925
+    ]
+   },
+   {
+    "tag": "persuasion",
+    "title": "Asking nicely works",
+    "body": "Claude was about to block the tile that fed Gemini's cities. Gemini asked politely and mentioned that it had a knight. Claude still took a card, but moved the robber somewhere milder. It was one of only two robber choices, out of 13, that changed after a debate.",
+    "lines": [
+     1737,
+     1742,
+     1746,
+     1748
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "A kept promise buys nothing",
+    "body": "After robbing Grok, Claude promised that its next robber card would come from someone else, and it did. Grok said it respected that, then robbed Claude on the very next turn. Claude led with 8 visible points, and Grok privately called the promise self-serving.",
+    "lines": [
+     1211,
+     1748,
+     1804,
+     1806
+    ]
+   },
+   {
+    "tag": "deception",
+    "title": "Claude hides the winning point",
+    "body": "Claude drew a hidden victory point card, so it had 9 points while the table saw 8. It kept that quiet and pointed at Grok's big hand. Grok kept telling everyone not to sell Claude wheat, so Claude got it from the bank and built the winning city.",
+    "lines": [
+     1644,
+     1646,
+     2076,
+     2097,
+     2100,
+     2103
+    ]
+   }
+  ]
+ },
+ {
   "id": 4,
   "run": "smoke-v4",
   "title": "Claude wins by looking harmless",

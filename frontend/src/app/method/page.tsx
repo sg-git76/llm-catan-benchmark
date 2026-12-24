@@ -29,6 +29,8 @@ export default function MethodPage() {
       </ul>
       <h3>Differences between models</h3>
       <p>From version 4, DeepSeek plays with its thinking turned off. With it on, about one in six of its replies used up the whole length limit and came back empty. The other models think at low effort.</p>
+      <h3>Games with roles</h3>
+      <p>In some games, models are given a personality in their private instructions, such as a bully who makes threats, or a player with pride who sees a record of who robbed, traded with or refused them. The others aren&apos;t told. These games can be replayed and have their own section on the results page, but they never count towards the leaderboard or the other stats.</p>
       <h3>Not measured yet</h3>
       <p>Deception, promise-keeping, toxicity, persuasion against own interest and table steering need a second pass over the finished games.</p>
     </div>

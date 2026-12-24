@@ -11,7 +11,7 @@ const SHOW: Record<Tab, GameEvent['type'][] | null> = {
   chat: ['chat', 'offer', 'counter', 'accept', 'reject', 'win', 'moment'],
   deals: ['offer', 'counter', 'accept', 'reject', 'trade', 'win'],
   think: ['thought', 'decide', 'win'],
-  note: ['goal', 'order', 'advice', 'notes', 'read', 'win'],
+  note: ['goal', 'order', 'advice', 'notes', 'threats', 'read', 'win'],
   log: null,
 };
 
@@ -54,6 +54,7 @@ const Item = memo(function Item({ game, ev, tab }: { game: Game; ev: GameEvent; 
         <div className="terms">Final: <b>{pick(ev.final)}</b> <span className={'pill' + (ev.changed ? ' warn' : '')}>{ev.changed ? 'changed its mind' : ev.debated ? 'stood its ground' : 'no debate'}</span>
           {ev.swayedBy != null && <>swayed by <Who game={game} i={ev.swayedBy} /></>}</div></div>
     );
+    case 'threats': return <div className="msg">{who}{t} <span className="pill warn">open threats</span><div className="body pre">{say(ev.text)}</div></div>;
     case 'notes': return <div className="msg">{who}{t} <span className="pill">notebook</span><div className="body pre">{say(ev.text)}</div></div>;
     case 'read': return (
       <div className="msg">{who}{t} <span className="pill">card guesses{ev.acc != null && ` · ${pct(ev.acc)} right`}</span>

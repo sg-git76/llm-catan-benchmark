@@ -30,7 +30,7 @@ export default function GamesPage() {
                 <td>{g.winnerId ? <><Dot color={info[g.winnerId]?.color} /><b>{info[g.winnerId]?.name ?? g.winnerId}</b></> : <Na />}</td>
                 <td className="wrap">{g.seats.map((id, i) => <span key={i} className={'seat' + (i === g.winner ? '' : ' muted')}><Dot color={info[id]?.color} />{info[id]?.name ?? id} ({g.vps[i]})</span>)}</td>
                 <td><span className="pill" title={`Run: ${g.run}. Versions differ in what the models are told and asked to do.`}>v{g.version}</span></td>
-                <td><span className={'pill' + (g.chat ? ' good' : '')}>{g.chat ? 'on' : 'off'}</span></td>
+                <td><span className={'pill' + (g.chat ? ' good' : '')}>{g.chat ? 'on' : 'off'}</span>{g.personas && <span className="pill warn">{[...new Set(Object.values(g.personas))].join(' + ')}</span>}</td>
                 <td className="num">{g.turns}</td><td className="num">{g.trades}</td><td className="num mono">{g.seed}</td>
               </tr>
             ))}

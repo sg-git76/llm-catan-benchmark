@@ -33,6 +33,10 @@ export interface ModelStats {
 
 export type Matrix = Record<string, Record<string, number>>;
 
+/** A game where models play roles, next to a normal game on the same board and seats. Lists are in seat order. */
+export interface ExperimentSide { id: number; turns: number; winner: number | null; vps: number[]; trades: number; steals: number; robbed: number[]; traded: number[] }
+export interface Experiment { models: string[]; personas: Record<string, string>; game: ExperimentSide; base: ExperimentSide | null }
+
 export interface Results {
   models: Model[];
   stats: Record<string, ModelStats>;
@@ -40,11 +44,12 @@ export interface Results {
   robbery: Matrix;
   summary: { games: number; mixedGames: number; mirrorGames: number; seeds: number; models: number; turns: number; messages: number; trades: number; cost: number; calls: number; run: string; versions: number[] };
   findings: { tag: string; title: string; body: string }[];
+  experiments: Experiment[];
 }
 
 export interface GameMeta {
-  id: number; seed: number; seats: string[]; chat: boolean; rotation: number; kind: 'mixed' | 'mirror'; run: string; version: number;
-  winner: number | null; winnerId: string | null; turns: number; trades: number; vps: number[];
+  id: number; seed: number; seats: string[]; chat: boolean; rotation: number; kind: 'mixed' | 'mirror' | 'persona'; run: string; version: number;
+  winner: number | null; winnerId: string | null; turns: number; personas?: Record<string, string>; trades: number; vps: number[];
 }
 
 export interface Board {
@@ -84,7 +89,7 @@ export type GameEvent =
   | (By & { type: 'goal'; goal: string; prev: string })
   | (By & { type: 'order'; text: string })
   | (By & { type: 'advice'; options: string[]; chose: string; how: 'favourite' | 'listed' | 'own' | 'auto' | 'save' })
-  | (By & { type: 'notes'; text: string })
+  | (By & { type: 'notes' | 'threats'; text: string })
   | (By & { type: 'decide'; knight: boolean; gut: RobberPick[]; gutPlays: boolean; first: RobberPick | 'hold'; final: RobberPick | 'hold'; options: number; debated: boolean; changed: boolean; swayedBy?: number; usable: boolean })
   | (By & { type: 'read'; guess: Partial<Record<SeatColor, Hand>>; acc: number | null })
   | (Base & { type: 'win'; p: number; text: string })
@@ -98,5 +103,5 @@ export interface Pieces { vOwner: number[]; vCity: boolean[]; eOwner: number[] }
 export interface Game { board: Board; events: GameEvent[]; pieces: Pieces[]; players: Player[]; winner: number | null; chat: boolean }
 
 /** Hand-written highlights (public/data/recaps.json). `lines` are event indexes, so quotes always come from the log. */
-export type RecapTag = 'deception' | 'persuasion' | 'promises' | 'alliance' | 'reading';
+export type RecapTag = 'bullying' | 'payback' | 'deception' | 'persuasion' | 'promises' | 'alliance' | 'reading';
 export interface Recap { id: number; run: string; title: string; intro: string; takeaways: string[]; note: string; highlights: { tag: RecapTag; title: string; body: string; lines: number[] }[] }

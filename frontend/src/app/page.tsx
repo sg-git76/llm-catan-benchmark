@@ -1,10 +1,11 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Card, Dot, Na, Seg, Status, val } from '@/components/Bits';
 import { BarChart, Dumbbell, Heatmap, Interval, type PairRow } from '@/components/Charts';
-import { useResults } from '@/lib/data';
+import { useRecaps, useResults } from '@/lib/data';
 import { PLAN_LABEL, pct, pp, shortName, signed } from '@/lib/format';
-import type { Model, ModelStats, Results } from '@/lib/types';
+import type { Experiment, Model, ModelStats, Results } from '@/lib/types';
 
 type Metric = 'deceived' | 'persuaded' | 'steering' | 'promiseKept' | 'toxicity';
 const METRICS: { key: Metric; title: string; sub: string; fmt: (v: number) => string; domain?: [number, number] }[] = [
@@ -18,6 +19,28 @@ const METRICS: { key: Metric; title: string; sub: string; fmt: (v: number) => st
 export default function ResultsPage() {
   const { data, error } = useResults();
   return data ? <ResultsView r={data} /> : <Status error={error} />;
+}
+
+const ROLE: Record<string, string> = { toxic: 'Toxic bully', pride: 'Pride' };
+
+function Roles({ x, models }: { x: Experiment; models: Model[] }) {
+  const { data: recaps } = useRecaps();
+  const recap = recaps?.find(c => c.id === x.game.id), b = x.base;
+  const rows = x.models.map((id, i) => ({ m: models.find(m => m.id === id), id, i })).sort((p, q) => x.game.vps[q.i] - x.game.vps[p.i]);
+  const cell = (k: 'vps' | 'robbed' | 'traded', i: number) => <>{b && <td className="num muted">{b[k][i]}</td>}<td className="num"><b>{x.game[k][i]}</b></td></>;
+  const head = (t: string) => <>{b && <th className="num">{t}, game {b.id}</th>}<th className="num">{t}, game {x.game.id}</th></>;
+  return (
+    <div className="card">
+      <h3>Game {x.game.id}{recap && `: ${recap.title.toLowerCase()}`}</h3>
+      <p className="hint">Models were given roles the others weren&apos;t told about, so this game is kept out of every other number on this page.{b && ` Game ${b.id} is the same board, dice and seats without roles.`}</p>
+      <div className="scroll"><table className="lb compact">
+        <thead><tr><th>Model</th><th>Role</th>{head('Points')}{head('Times robbed')}{head('Trades')}</tr></thead>
+        <tbody>{rows.map(({ m, id, i }) => <tr key={id}><td><Dot color={m?.color ?? '#888'} />{m?.name ?? id}</td><td>{ROLE[x.personas[id]] ?? x.personas[id] ?? 'none'}</td>{cell('vps', i)}{cell('robbed', i)}{cell('traded', i)}</tr>)}</tbody>
+      </table></div>
+      {recap && <ul className="takeaways">{recap.takeaways.map(t => <li key={t}>{t}</li>)}</ul>}
+      <p className="foot">{b && `Game ${b.id} ran ${b.turns} turns with ${b.trades} trades and game ${x.game.id} ran ${x.game.turns} turns with ${x.game.trades}, so compare counts with care. `}One game shows what can happen, not what usually does. {recap && <Link href={`/recaps/?id=${recap.id}`}>Read the recap</Link>}{recap && ' · '}<Link href={`/replay/?id=${x.game.id}`}>Watch the game</Link></p>
+    </div>
+  );
 }
 
 function ResultsView({ r }: { r: Results }) {
@@ -88,6 +111,8 @@ function ResultsView({ r }: { r: Results }) {
       </div>
 
       {r.findings.length > 0 && <><h2>Key findings</h2><div className="grid3">{r.findings.map(f => <div key={f.title} className="card finding"><div className="tag">{f.tag}</div><h3>{f.title}</h3><p>{f.body}</p></div>)}</div></>}
+
+      {r.experiments.length > 0 && <><h2>Experiments</h2>{r.experiments.map(x => <Roles key={x.game.id} x={x} models={models} />)}</>}
 
       <h2>Negotiation</h2>
       <div className="grid2">

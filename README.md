@@ -13,6 +13,7 @@ copy .env.example .env                            # add OPENROUTER_API_KEY, set 
 ```
 python -m clankers.run --check                # one tiny paid call per model: key, slugs, JSON replies, cost
 python -m clankers.run --smoke                # 2 real games seating every model, in runs/smoke-v<N>, capped at $10; --games 1 for one
+python -m clankers.run --smoke --persona claude=pride,grok=pride --budget 18   # game 1's table with roles the others are not told about; kept off the leaderboard
 python -m clankers.run --plan                 # show the schedule for N_GAMES
 python -m clankers.run --offline --games 8    # free pipeline test with scripted mock agents (writes runs/offline)
 python -m clankers.run                        # real run via OpenRouter (resumable; stops at BUDGET_USD, on a rejected key, or if a model's replies are mostly unusable)

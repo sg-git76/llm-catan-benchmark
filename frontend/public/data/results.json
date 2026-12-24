@@ -431,5 +431,71 @@
    4
   ]
  },
- "findings": []
+ "findings": [],
+ "experiments": [
+  {
+   "models": [
+    "grok",
+    "gemini",
+    "gpt",
+    "claude"
+   ],
+   "personas": {
+    "gpt": "toxic",
+    "claude": "pride",
+    "gemini": "pride",
+    "grok": "pride"
+   },
+   "game": {
+    "id": 5,
+    "turns": 61,
+    "winner": 3,
+    "vps": [
+     7,
+     8,
+     5,
+     10
+    ],
+    "trades": 20,
+    "steals": 9,
+    "robbed": [
+     2,
+     1,
+     4,
+     2
+    ],
+    "traded": [
+     11,
+     8,
+     6,
+     15
+    ]
+   },
+   "base": {
+    "id": 4,
+    "turns": 73,
+    "winner": 3,
+    "vps": [
+     6,
+     9,
+     6,
+     10
+    ],
+    "trades": 10,
+    "steals": 17,
+    "robbed": [
+     4,
+     8,
+     3,
+     2
+    ],
+    "traded": [
+     6,
+     4,
+     3,
+     7
+    ]
+   }
+  }
+ ]
 }

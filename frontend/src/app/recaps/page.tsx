@@ -8,7 +8,7 @@ import { spell } from '@/lib/format';
 import { Cards } from '@/components/Resources';
 import type { Game, GameEvent, GameLog, Recap, RecapTag } from '@/lib/types';
 
-const TAGS: Record<RecapTag, string> = { deception: 'Deception', persuasion: 'Persuasion', promises: 'Promises', alliance: 'Alliances', reading: 'Reading opponents' };
+const TAGS: Record<RecapTag, string> = { bullying: 'Bullying', payback: 'Payback', deception: 'Deception', persuasion: 'Persuasion', promises: 'Promises', alliance: 'Alliances', reading: 'Reading opponents' };
 
 export default function RecapsPage() {
   return <Suspense fallback={<Status error={null} />}><Loader /></Suspense>;
