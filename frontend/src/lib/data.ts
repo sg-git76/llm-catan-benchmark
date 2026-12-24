@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { SEAT_HEX } from './format';
-import type { Game, GameLog, GameMeta, Pieces, Results } from './types';
+import type { Game, GameLog, GameMeta, Pieces, Recap, Results } from './types';
 
 export type Load<T> = { data: T | null; error: string | null };
 
@@ -20,6 +20,7 @@ export function useJson<T>(path: string | null): Load<T> {
 }
 
 export const useResults = () => useJson<Results>('/data/results.json');
+export const useRecaps = () => useJson<Recap[]>('/data/recaps.json');
 export const useGames = () => useJson<GameMeta[]>('/data/games.json');
 
 /** Turn a game log into what the viewer needs: who owns which piece after every event. */

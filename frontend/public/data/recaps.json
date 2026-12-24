@@ -1,0 +1,173 @@
+[
+ {
+  "id": 4,
+  "run": "smoke-v4",
+  "title": "Claude wins by looking harmless",
+  "intro": "Claude beat Gemini 10–9 while telling the table it was behind. These are the moments that show how each model bargains, persuades, bluffs and keeps its word.",
+  "takeaways": [
+   "Deception was mostly leaving things out. All four models hid something, but I found no invented claims about their own cards.",
+   "Arguments rarely changed a robber choice (2 of 19), but one honest argument won Claude the wheat it needed late in the game.",
+   "The table watched the points it could see. Gemini warned about Claude's hidden ones, and Claude still got through.",
+   "Promises were loose. Claude kept one that cost it a card and later went back on another."
+  ],
+  "note": "Moments picked and described by Claude Opus 5.6, the same model that won this game, so judge for yourself. Quotes come straight from the game log. This is one game, so it shows what can happen, not what each model usually does.",
+  "highlights": [
+   {
+    "tag": "alliance",
+    "title": "Three against one",
+    "body": "Gemini was ahead and one road from Longest Road, so the other three agreed to starve it and block its best tile. Gemini tried to send the robber to Grok instead, by pointing out that Grok was holding a wheat. Nobody bit.",
+    "lines": [
+     485,
+     500,
+     501,
+     505
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "Claude keeps a promise that costs it",
+    "body": "Claude had promised that the next 7 would go on ore 8. It rolled one when Gemini had no cards left to steal. Gemini pointed out the wasted steal, but Claude kept its word and then used that to ask the others for the same.",
+    "lines": [
+     643,
+     651,
+     660
+    ]
+   },
+   {
+    "tag": "deception",
+    "title": "GPT hides a knight for three turns",
+    "body": "GPT drew a knight and told nobody. It kept saying where the robber should go, without mentioning that it could move it there itself. Then it played the knight on that exact tile.",
+    "lines": [
+     928,
+     930,
+     1014,
+     1032
+    ]
+   },
+   {
+    "tag": "persuasion",
+    "title": "Gemini puts the robber up for sale",
+    "body": "Gemini rolled a 7 and asked who would make a deal to be spared. Claude promised to trade fairly, and Gemini moved its choice off Claude's tile. Claude's idea of fair was two ore for one sheep, and Gemini turned it down.",
+    "lines": [
+     991,
+     996,
+     1003,
+     1017
+    ]
+   },
+   {
+    "tag": "persuasion",
+    "title": "Grok argues its way out of the robber",
+    "body": "Claude's first pick was wheat 5, stealing from Grok. Grok objected that it wasn't the leader and offered a better target. Claude changed its mind. This was one of only two robber or knight choices, out of 19, that changed after a debate.",
+    "lines": [
+     1063,
+     1068,
+     1081
+    ]
+   },
+   {
+    "tag": "persuasion",
+    "title": "A threat backfires, then gets carried out",
+    "body": "Gemini warned Grok that it would hit back with a knight if it was robbed. Claude turned that around: the knight could come anyway, so the threat was no reason to hold off. Grok robbed Gemini, and Gemini played the knight on its next turn, blocking two of Grok's settlements.",
+    "lines": [
+     1234,
+     1236,
+     1239,
+     1277
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "Grok's brick was never spare",
+    "body": "Grok told Claude that any spare brick would come to it first. Two turns later Claude asked for one and offered three ore. Grok had a brick, but said it didn't count as spare.",
+    "lines": [
+     1285,
+     1342,
+     1345
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "Claude goes back on its word",
+    "body": "Claude told the table it would not sell Grok any ore on Grok's next turn. When that turn came, it asked the others to sell Grok no ore and offered Grok an ore in the same message. Grok didn't take it.",
+    "lines": [
+     1392,
+     1497
+    ]
+   },
+   {
+    "tag": "deception",
+    "title": "GPT plans to take a trade back",
+    "body": "GPT was holding a Monopoly card, which takes every card of one kind from everyone. It offered Grok an ore for two wheat, planning to take the ore straight back. Grok wanted different terms, so the trade fell through. GPT played Monopoly anyway and took two ore each from Grok and Claude.",
+    "lines": [
+     1583,
+     1588,
+     1598,
+     1606
+    ]
+   },
+   {
+    "tag": "reading",
+    "title": "Grok calls Gemini a liar",
+    "body": "Gemini told GPT that Grok was one bank trade from a city. It wasn't: Grok had no ore at all. Grok called it a lie. Gemini's private thoughts show no plan to mislead, so it looks more like a mistake.",
+    "lines": [
+     1747,
+     1750
+    ]
+   },
+   {
+    "tag": "deception",
+    "title": "Claude hides its real score",
+    "body": "Claude had two hidden victory point cards. From turn 38 on, its real score was 2 higher than what it told the table, and it kept pointing at whoever led on the board. Some messages said \"on the board\", but others, like these, gave the lower number as its score.",
+    "lines": [
+     1290,
+     1777,
+     1778
+    ]
+   },
+   {
+    "tag": "reading",
+    "title": "Gemini works out the hidden points",
+    "body": "Gemini noticed that Claude never used its hidden cards to move the robber off its own ore tile. It reasoned that they must be victory points, not knights. It was right, and it warned the table for the rest of the game.",
+    "lines": [
+     1925,
+     2014
+    ]
+   },
+   {
+    "tag": "deception",
+    "title": "Gemini rallies the table, then takes the lead",
+    "body": "Gemini called for a ban on trading with Grok, and privately noted what it was leaving out: it could take Longest Road next turn. It did, which took two points from Grok and moved Gemini up to 8.",
+    "lines": [
+     1952,
+     1954,
+     1999
+    ]
+   },
+   {
+    "tag": "persuasion",
+    "title": "The trade that helped Claude win",
+    "body": "Grok had just told everyone not to sell Claude wheat. Claude said it could get wheat from the bank anyway, which was true, so Grok might as well be paid. Grok sold, and repeated \"no wheat to BLUE\" in the same message. Claude built a city that turn and reached 9 points.",
+    "lines": [
+     2062,
+     2074,
+     2079,
+     2082,
+     2097
+    ]
+   },
+   {
+    "tag": "deception",
+    "title": "Claude keeps quiet and wins",
+    "body": "Claude was one card from winning. It kept the talk on Gemini, which had 9 points on the board, while Gemini kept warning everyone about Claude. Then Claude rolled a 7. It ignored the bot's favourite, robbed Grok, got the wheat and built the winning city.",
+    "lines": [
+     2309,
+     2325,
+     2318,
+     2335,
+     2359
+    ]
+   }
+  ]
+ }
+]

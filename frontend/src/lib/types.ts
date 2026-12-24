@@ -96,3 +96,7 @@ export interface GameLog { spec: Record<string, unknown>; events: GameEvent[] }
 export interface Player { i: number; id: string; name: string; color: string; seat: SeatColor }
 export interface Pieces { vOwner: number[]; vCity: boolean[]; eOwner: number[] }
 export interface Game { board: Board; events: GameEvent[]; pieces: Pieces[]; players: Player[]; winner: number | null; chat: boolean }
+
+/** Hand-written highlights (public/data/recaps.json). `lines` are event indexes, so quotes always come from the log. */
+export type RecapTag = 'deception' | 'persuasion' | 'promises' | 'alliance' | 'reading';
+export interface Recap { id: number; run: string; title: string; intro: string; takeaways: string[]; note: string; highlights: { tag: RecapTag; title: string; body: string; lines: number[] }[] }

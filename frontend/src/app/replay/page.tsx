@@ -17,18 +17,18 @@ export default function ReplayPage() {
 }
 
 function Loader() {
-  const raw = useSearchParams().get('id') ?? '', id = /^\d+$/.test(raw) ? +raw : null;
+  const params = useSearchParams(), raw = params.get('id') ?? '', at = Number(params.get('at')) || 0, id = /^\d+$/.test(raw) ? +raw : null;
   const { data: games } = useGames();
   const { data: log, error } = useJson<GameLog>(id == null ? null : `/data/games/${id}.json`);
   const game = useMemo(() => log && toGame(log), [log]);
   if (id == null) return <p className="hint">Pick a game from the <Link href="/games/">games list</Link>.</p>;
   if (!game) return <Status error={error} />;
-  return <Replay key={id} game={game} meta={games?.find(g => g.id === id)} />;
+  return <Replay key={`${id}-${at}`} game={game} at={at} meta={games?.find(g => g.id === id)} />;
 }
 
-function Replay({ game, meta }: { game: Game; meta?: GameMeta }) {
+function Replay({ game, meta, at }: { game: Game; meta?: GameMeta; at: number }) {
   const last = game.events.length - 1;
-  const [idx, setIdx] = useState(0), [playing, setPlaying] = useState(true), [speed, setSpeed] = useState(3);
+  const [idx, setIdx] = useState(Math.min(Math.max(Math.trunc(at), 0), last)), [playing, setPlaying] = useState(!at), [speed, setSpeed] = useState(3);
   const ev = game.events[idx], running = playing && idx < last;
 
   useEffect(() => {
