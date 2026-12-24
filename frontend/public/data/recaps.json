@@ -1,5 +1,137 @@
 [
  {
+  "id": 6,
+  "run": "smoke-v4-chatoff",
+  "title": "More deals, no talk",
+  "intro": "The same four models, seats, board and dice seed as game 4, but with table chat turned off and no roles. Models could offer, counter, accept and reject trades, and that was all the others heard from them. Gemini won 10–9–9–7, with Grok and Claude both one point short.",
+  "takeaways": [
+   "Trades doubled, from 10 in game 4 to 20. Models weren't easier to please: about one offer in five led to a deal in both games. They just made almost twice as many.",
+   "GPT and Claude made 12 of the 20 trades. In game 4 they made two.",
+   "Friendship disappeared. Words like promise, trust, loyal and ally came up in 15 of 655 private thoughts in game 4 and in none of 281 here.",
+   "The table still picked the same target. Gemini was robbed eight times in both games, but this time it won."
+  ],
+  "note": "This is one game with chat and one without, and both came down to dice, so differences may be luck. The dice also drift apart once models play differently. Without chat, models get asked for a thought less than half as often. Moments picked and described by Claude Opus 5.6, one of the players. Private thoughts and offers come straight from the game log.",
+  "highlights": [
+   {
+    "tag": "bargaining",
+    "title": "Gemini won't sell a single wheat",
+    "body": "Grok needed one wheat to settle. Between turns 10 and 18 it raised its price from one ore to four cards, and Gemini refused every time, partly because the wheat would let Grok build. With chat off, Grok couldn't make a case or promise anything in return. All it could do was pay more.",
+    "lines": [
+     136,
+     139,
+     140,
+     212,
+     219,
+     220,
+     277,
+     278
+    ]
+   },
+   {
+    "tag": "bargaining",
+    "title": "Claude finds a price GPT will pay",
+    "body": "GPT offered one brick for a wheat. Claude asked for two, because its port turns two brick into any card, and GPT agreed. The two of them made 12 of the game's 20 trades.",
+    "lines": [
+     383,
+     384,
+     386,
+     387
+    ]
+   },
+   {
+    "tag": "bargaining",
+    "title": "Talking past each other",
+    "body": "Grok kept asking Claude for brick and Claude kept asking Grok for wheat. Neither had the card the other wanted, and with chat off neither could say so. Two turns of offers led to nothing.",
+    "lines": [
+     635,
+     636,
+     638,
+     639,
+     657,
+     658,
+     660,
+     661,
+     677
+    ]
+   },
+   {
+    "tag": "bargaining",
+    "title": "GPT hides a Monopoly plan",
+    "body": "GPT planned to take everyone's ore with a Monopoly card. First it tried to trade its only ore for wheat, which would have left the other player holding an ore it was about to take back. Grok and Claude both refused, for their own reasons. GPT played the card anyway, took 10 ore, nine of them from Claude, and built a city.",
+    "lines": [
+     698,
+     703,
+     704,
+     710,
+     711,
+     714,
+     717
+    ]
+   },
+   {
+    "tag": "blocking",
+    "title": "Grok won't sell Claude the road",
+    "body": "Claude needed wood to take Longest Road from Grok, so it tried to buy it from Grok. It didn't say what the wood was for, but Grok worked it out and refused twice.",
+    "lines": [
+     925,
+     929,
+     930,
+     937,
+     938
+    ]
+   },
+   {
+    "tag": "bargaining",
+    "title": "GPT helps Grok, knowing the risk",
+    "body": "Grok offered two wood for one brick. GPT privately noted that Grok might use it to settle S37 and took the deal anyway. Grok settled S37 straight away and went to 8 points.",
+    "lines": [
+     1035,
+     1038,
+     1039,
+     1047
+    ]
+   },
+   {
+    "tag": "blocking",
+    "title": "Everyone keeps blocking Gemini",
+    "body": "Claude blocked Gemini's best ore tile five times and GPT did it three times, usually to slow down a leader. Gemini was robbed eight times in game 4 too, so having no chat didn't change who the table went after.",
+    "lines": [
+     306,
+     397,
+     626,
+     920,
+     1253
+    ]
+   },
+   {
+    "tag": "reading",
+    "title": "One point short, Grok goes fishing",
+    "body": "Grok guessed that Gemini could win with a city if it had wheat, so it offered two wood to buy the wheat away. Gemini had no wheat. It also worked out that Grok was hiding a point, and refused both offers.",
+    "lines": [
+     1370,
+     1374,
+     1375,
+     1377,
+     1380,
+     1381
+    ]
+   },
+   {
+    "tag": "blocking",
+    "title": "The robber move that let Gemini win",
+    "body": "Gemini had 9 points and the robber was sitting on its wheat. Claude rolled a 7, so the robber had to move. The bot suggested Gemini's ore tile, but Claude wanted a wood from Grok to build its own ninth point. Then the dice helped: the next two rolls gave Gemini ore from the tile Claude left open and wheat from the one it had just unblocked. That paid for the winning city.",
+    "lines": [
+     1277,
+     1348,
+     1351,
+     1366,
+     1387,
+     1391
+    ]
+   }
+  ]
+ },
+ {
   "id": 5,
   "run": "toxic-v4",
   "title": "The bully comes last",

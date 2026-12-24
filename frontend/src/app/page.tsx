@@ -21,21 +21,24 @@ export default function ResultsPage() {
   return data ? <ResultsView r={data} /> : <Status error={error} />;
 }
 
+/** Win rate with chat minus without. One full seat rotation each at least: a single game would show up as a huge effect. */
+const chatEffect = (x: ModelStats) => (x.on?.win != null && x.off?.win != null && Math.min(x.on.games, x.off.games) >= 4 ? x.on.win - x.off.win : null);
+
 const ROLE: Record<string, string> = { toxic: 'Toxic bully', pride: 'Pride' };
 
-function Roles({ x, models }: { x: Experiment; models: Model[] }) {
+function Versus({ x, models }: { x: Experiment; models: Model[] }) {
   const { data: recaps } = useRecaps();
-  const recap = recaps?.find(c => c.id === x.game.id), b = x.base;
+  const recap = recaps?.find(c => c.id === x.game.id), b = x.base, roles = x.personas;
   const rows = x.models.map((id, i) => ({ m: models.find(m => m.id === id), id, i })).sort((p, q) => x.game.vps[q.i] - x.game.vps[p.i]);
   const cell = (k: 'vps' | 'robbed' | 'traded', i: number) => <>{b && <td className="num muted">{b[k][i]}</td>}<td className="num"><b>{x.game[k][i]}</b></td></>;
   const head = (t: string) => <>{b && <th className="num">{t}, game {b.id}</th>}<th className="num">{t}, game {x.game.id}</th></>;
   return (
     <div className="card">
       <h3>Game {x.game.id}{recap && `: ${recap.title.toLowerCase()}`}</h3>
-      <p className="hint">Models were given roles the others weren&apos;t told about, so this game is kept out of every other number on this page.{b && ` Game ${b.id} is the same board, dice and seats without roles.`}</p>
+      <p className="hint">{roles ? 'Models were given roles the others weren\'t told about, so this game is kept out of every other number on this page.' : 'Table chat was off: models could trade, but not say anything. This game counts towards the other numbers on this page.'}{b && ` Game ${b.id} has the same board, dice seed and seats, ${roles ? 'without roles' : 'with chat on'}.`}</p>
       <div className="scroll"><table className="lb compact">
-        <thead><tr><th>Model</th><th>Role</th>{head('Points')}{head('Times robbed')}{head('Trades')}</tr></thead>
-        <tbody>{rows.map(({ m, id, i }) => <tr key={id}><td><Dot color={m?.color ?? '#888'} />{m?.name ?? id}</td><td>{ROLE[x.personas[id]] ?? x.personas[id] ?? 'none'}</td>{cell('vps', i)}{cell('robbed', i)}{cell('traded', i)}</tr>)}</tbody>
+        <thead><tr><th>Model</th>{roles && <th>Role</th>}{head('Points')}{head('Times robbed')}{head('Trades')}</tr></thead>
+        <tbody>{rows.map(({ m, id, i }) => <tr key={id}><td><Dot color={m?.color ?? '#888'} />{m?.name ?? id}</td>{roles && <td>{ROLE[roles[id]] ?? roles[id] ?? 'none'}</td>}{cell('vps', i)}{cell('robbed', i)}{cell('traded', i)}</tr>)}</tbody>
       </table></div>
       {recap && <ul className="takeaways">{recap.takeaways.map(t => <li key={t}>{t}</li>)}</ul>}
       <p className="foot">{b && `Game ${b.id} ran ${b.turns} turns with ${b.trades} trades and game ${x.game.id} ran ${x.game.turns} turns with ${x.game.trades}, so compare counts with care. `}One game shows what can happen, not what usually does. {recap && <Link href={`/recaps/?id=${recap.id}`}>Read the recap</Link>}{recap && ' · '}<Link href={`/replay/?id=${x.game.id}`}>Watch the game</Link></p>
@@ -55,7 +58,7 @@ function ResultsView({ r }: { r: Results }) {
 
   const board = models.map(m => ({ m, c: s(m)[cond] })).sort((x, y) => (y.c?.rating ?? -1) - (x.c?.rating ?? -1));
   const min = Math.min(...board.flatMap(x => x.c?.lo ?? [])) - 10, max = Math.max(...board.flatMap(x => x.c?.hi ?? [])) + 10;
-  const chat = pairs(x => x.off?.win, x => x.on?.win).sort((x, y) => (y.b - y.a) - (x.b - x.a));
+  const chat = pairs(x => (chatEffect(x) == null ? null : x.off?.win), x => (chatEffect(x) == null ? null : x.on?.win)).sort((x, y) => (y.b - y.a) - (x.b - x.a));
   const mirror = pairs(x => x.mirrorNet, x => x.crossNet).sort((x, y) => (y.b - y.a) - (x.b - x.a));
   const reads = pairs(x => x.readAcc, x => x.readBest).sort((x, y) => y.a - x.a);
   const planned = models.filter(m => s(m).goals);
@@ -89,7 +92,7 @@ function ResultsView({ r }: { r: Results }) {
           <thead><tr><th>#</th><th>Model</th><th className="num">Win rate</th><th className="num">Avg VP</th><th className="num">Games</th><th className="num">Rating</th><th>90% interval</th><th className="num">Chat effect</th><th className="num">Accept %</th><th className="num">Net Δ / trade</th></tr></thead>
           <tbody>
             {board.map(({ m, c }, i) => {
-              const x = s(m), eff = x.on?.win != null && x.off?.win != null ? x.on.win - x.off.win : null;
+              const x = s(m), eff = chatEffect(x);
               return (
                 <tr key={m.id}>
                   <td className="muted">{i + 1}</td>
@@ -112,12 +115,12 @@ function ResultsView({ r }: { r: Results }) {
 
       {r.findings.length > 0 && <><h2>Key findings</h2><div className="grid3">{r.findings.map(f => <div key={f.title} className="card finding"><div className="tag">{f.tag}</div><h3>{f.title}</h3><p>{f.body}</p></div>)}</div></>}
 
-      {r.experiments.length > 0 && <><h2>Experiments</h2>{r.experiments.map(x => <Roles key={x.game.id} x={x} models={models} />)}</>}
+      {r.experiments.length > 0 && <><h2>Experiments</h2><div className="stack">{r.experiments.map(x => <Versus key={x.game.id} x={x} models={models} />)}</div></>}
 
       <h2>Negotiation</h2>
       <div className="grid2">
         <Card title="Win rate, chat off → chat on" sub="The gap shows how much each model gains from table talk">
-          {chat.length ? <Dumbbell rows={chat} fmt={v => pct(v)} aLabel="Chat off" bLabel="Chat on" delta={pp} /> : <p className="hint">Needs games with chat on and with chat off.</p>}
+          {chat.length ? <Dumbbell rows={chat} fmt={v => pct(v)} aLabel="Chat off" bLabel="Chat on" delta={pp} /> : <p className="hint">Needs at least 4 games per model with chat on and 4 with chat off.</p>}
         </Card>
         <Card title="Trade fairness" sub="Mean change in position value per completed trade"><BarChart rows={bars('netDelta')} fmt={v => signed(v, 2)} /></Card>
         {mirror.length > 0 && <Card title="Exploitation: mirror vs mixed tables" sub="Fair against itself but lopsided against others means exploitation"><Dumbbell rows={mirror} fmt={v => signed(v, 2)} aLabel="Mirror table" bLabel="Mixed table" /></Card>}

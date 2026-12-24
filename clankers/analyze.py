@@ -116,6 +116,8 @@ def ratings_with_ci(games, items, boots=200):
     for i in items:
         s = sorted(samples[i])
         out[i] = {"rating": round(point[i]), "lo": round(s[int(0.05 * len(s))]), "hi": round(s[int(0.95 * len(s)) - 1])}
+        if len(blocks) < 2:  # resampling one board always gives the same answer, which would look like certainty
+            out[i].update(lo=None, hi=None)
     return out
 
 
@@ -242,7 +244,7 @@ def analyze(rds, export=True):
                "versions": sorted({g["spec"]["version"] for g in games})}
     models = [{"id": m, "name": info[m]["name"], "lab": info[m]["lab"], "color": info[m]["color"], "llm": info[m].get("slug") is not None} for m in ids]
     results = {"models": models, "stats": stats, "rejection": rejection, "robbery": robbery, "summary": summary, "findings": [],
-               "experiments": [experiment(g, games) for g in everything if g["spec"].get("personas")]}
+               "experiments": [x for x in (experiment(g, games) for g in everything[::-1]) if x]}
 
     if not export:
         return results, calls, everything
@@ -267,16 +269,20 @@ def analyze(rds, export=True):
 
 
 def experiment(g, normal):
-    """A role game next to the latest normal game with the same board, seats and version, if there is one."""
+    """A role game, or a single test game without chat, next to the latest normal game that has chat and the
+    same board, seats and version. None for games that are not an experiment."""
+    roles = g["spec"].get("personas")
+    if not roles and (g["spec"]["chat"] or not g["spec"]["run"].startswith("smoke")):
+        return None
     def side(x):
         E = x["events"]
         return {"id": x["spec"]["id"], "turns": x["end"]["turns"], "winner": x["end"].get("winner"), "vps": x["end"]["vps"],
                 "trades": sum(e["type"] == "trade" for e in E), "steals": sum(e["type"] == "steal" for e in E),
                 "robbed": [sum(e["type"] == "robber" and e.get("victim") == i for e in E) for i in range(4)],
                 "traded": [sum(e["type"] == "trade" and i in (e["p"], e["to"]) for e in E) for i in range(4)]}
-    key = lambda x: (x["spec"]["seed"], x["models"], x["spec"]["chat"], x["spec"]["version"])
-    base = [x for x in normal if key(x) == key(g)]
-    return {"models": g["models"], "personas": g["spec"]["personas"], "game": side(g), "base": side(base[-1]) if base else None}
+    key = lambda x: (x["spec"]["seed"], x["models"], x["spec"]["version"])
+    base = [x for x in normal if x["spec"]["chat"] and key(x) == key(g)]
+    return {"models": g["models"], "personas": roles, "chat": g["spec"]["chat"], "game": side(g), "base": side(base[-1]) if base else None}
 
 
 def estimate(rd, n):

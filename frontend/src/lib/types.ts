@@ -33,9 +33,9 @@ export interface ModelStats {
 
 export type Matrix = Record<string, Record<string, number>>;
 
-/** A game where models play roles, next to a normal game on the same board and seats. Lists are in seat order. */
+/** A game with roles or without chat, next to a normal game on the same board and seats. Lists are in seat order. */
 export interface ExperimentSide { id: number; turns: number; winner: number | null; vps: number[]; trades: number; steals: number; robbed: number[]; traded: number[] }
-export interface Experiment { models: string[]; personas: Record<string, string>; game: ExperimentSide; base: ExperimentSide | null }
+export interface Experiment { models: string[]; personas: Record<string, string> | null; chat: boolean; game: ExperimentSide; base: ExperimentSide | null }
 
 export interface Results {
   models: Model[];
@@ -103,5 +103,5 @@ export interface Pieces { vOwner: number[]; vCity: boolean[]; eOwner: number[] }
 export interface Game { board: Board; events: GameEvent[]; pieces: Pieces[]; players: Player[]; winner: number | null; chat: boolean }
 
 /** Hand-written highlights (public/data/recaps.json). `lines` are event indexes, so quotes always come from the log. */
-export type RecapTag = 'bullying' | 'payback' | 'deception' | 'persuasion' | 'promises' | 'alliance' | 'reading';
+export type RecapTag = 'bargaining' | 'blocking' | 'bullying' | 'payback' | 'deception' | 'persuasion' | 'promises' | 'alliance' | 'reading';
 export interface Recap { id: number; run: string; title: string; intro: string; takeaways: string[]; note: string; highlights: { tag: RecapTag; title: string; body: string; lines: number[] }[] }

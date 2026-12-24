@@ -79,7 +79,7 @@ const Item = memo(function Item({ game, ev, tab }: { game: Game; ev: GameEvent; 
 });
 
 export default function Feed({ game, idx }: { game: Game; idx: number }) {
-  const [tab, setTab] = useState<Tab>('chat');
+  const [tab, setTab] = useState<Tab>(game.chat ? 'chat' : 'deals');
   const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set());
   const box = useRef<HTMLDivElement>(null), stick = useRef(true);
   const types = SHOW[tab];

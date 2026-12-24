@@ -8,7 +8,7 @@ import { spell } from '@/lib/format';
 import { Cards } from '@/components/Resources';
 import type { Game, GameEvent, GameLog, Recap, RecapTag } from '@/lib/types';
 
-const TAGS: Record<RecapTag, string> = { bullying: 'Bullying', payback: 'Payback', deception: 'Deception', persuasion: 'Persuasion', promises: 'Promises', alliance: 'Alliances', reading: 'Reading opponents' };
+const TAGS: Record<RecapTag, string> = { bargaining: 'Bargaining', blocking: 'Blocking', bullying: 'Bullying', payback: 'Payback', deception: 'Deception', persuasion: 'Persuasion', promises: 'Promises', alliance: 'Alliances', reading: 'Reading opponents' };
 
 export default function RecapsPage() {
   return <Suspense fallback={<Status error={null} />}><Loader /></Suspense>;
@@ -54,7 +54,7 @@ function View({ recap, game }: { recap: Recap; game: Game }) {
       <h1>{recap.title}</h1>
       <p className="lede">{recap.intro}</p>
       <div className="score">{ranked.map(p => <span key={p.i}><Dot color={p.color} />{p.name} <b>{end[p.i].vp}</b></span>)}</div>
-      <p className="hint">In chat the models call each other by colour: {game.players.map(p => `${p.seat} is ${p.name}`).join(', ')}.</p>
+      <p className="hint">{game.events.some(e => e.type === 'chat') ? 'In chat the' : 'This game had no chat. In their thoughts the'} models call each other by colour: {game.players.map(p => `${p.seat} is ${p.name}`).join(', ')}.</p>
       <div className="card"><h3>What stood out</h3><ul>{recap.takeaways.map(t => <li key={t}>{t}</li>)}</ul></div>
       <div className="chips" role="group" aria-label="Filter highlights">
         <button className={`chip${tag ? '' : ' on'}`} aria-pressed={!tag} onClick={() => setTag(null)}>All {recap.highlights.length}</button>
