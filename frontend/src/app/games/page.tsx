@@ -14,7 +14,7 @@ export default function GamesPage() {
   return (
     <>
       <h1>Games</h1>
-      <p className="lede">Open a game to replay it move by move, with the table chat, every offer, and each model&apos;s private reasoning, plan and notes.</p>
+      <p className="lede">Open a game to step through it one action at a time: every roll, message, offer and build in order. Each model&apos;s private reasoning stays hidden until you ask for it.</p>
       <div className="filters">
         <label>Chat <select value={cond} onChange={e => setCond(e.target.value)}><option value="">All</option><option value="on">On</option><option value="off">Off</option></select></label>
         <label>Model <select value={model} onChange={e => setModel(e.target.value)}><option value="">Any</option>{results.models.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>

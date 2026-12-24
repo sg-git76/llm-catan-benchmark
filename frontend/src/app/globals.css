@@ -201,3 +201,65 @@ table.lb td.wrap { white-space: normal; min-width: 260px; }
 .quote.private { background: none; border: 1px dashed #4a453e; color: var(--text-2); font-style: italic; }
 .quote.private > div { font-style: normal; }
 .quote.act { background: none; padding: 2px 12px; }
+
+/* step-by-step replay */
+.pcard.acting { box-shadow: inset 0 0 0 1px var(--accent); }
+.hidden-hand { display: flex; align-items: center; gap: 8px; margin-top: 6px; min-height: 26px; font-size: 12px; font-weight: 600; }
+.hidden-hand i { width: 18px; height: 25px; border-radius: 3px; border: 2px solid #efe6d0; background: #7a4a2a; }
+.transport .buttons { display: flex; gap: 6px; }
+.transport button.play { width: 64px; background: var(--accent); border-color: var(--accent); color: #1a1408; font-weight: 600; }
+.transport button:disabled { opacity: .35; cursor: default; }
+.transport input[type=range] { min-width: 80px; }
+.transport select { max-width: 190px; }
+.view-opts { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+.view-opts label { display: flex; align-items: center; gap: 6px; }
+.view-opts input { accent-color: var(--accent); }
+.view-opts .keys { color: var(--text-3); }
+.item { font-size: 13px; margin: 0 0 6px; padding: 6px 9px; border: 1px solid transparent; border-radius: 8px; overflow-wrap: anywhere; }
+.item .who, .turn-sum .who, .divider .who { font-weight: 600; }
+.item .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.item .body { color: #ddd; }
+.item.chat { background: var(--surface-2); }
+.item.deal { border-color: var(--line); font-size: 12px; }
+.item.deal.done { border-color: #1b5a25; }
+.item.priv { border: 1px dashed #4a453e; font-size: 12px; }
+.item.sys { text-align: center; color: var(--text-2); font-size: 12px; }
+.item.win { text-align: center; font-size: 16px; font-weight: 700; padding: 14px; }
+.item.act { color: var(--text-2); }
+.item.act b { color: var(--text); }
+.item.now, .item.deal.now { border: 1px solid var(--accent); animation: arrive .25s ease-out; }
+.item .terms { margin: 4px 0; }
+.item .die { width: 20px; height: 20px; line-height: 20px; font-size: 12px; }
+.item .got { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px; font-size: 12px; }
+.item details { margin-top: 4px; }
+.item summary { cursor: pointer; font-size: 12px; color: var(--text-3); }
+.item .think { font-style: italic; color: var(--text-2); }
+.item .reasoning { white-space: pre-wrap; font-size: 12px; font-style: normal; color: var(--text-2); max-height: 320px; overflow-y: auto; margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--text-3); }
+.why { flex: none; background: none; border: 0; color: var(--accent); font-size: 12px; padding: 2px 4px; cursor: pointer; }
+.why:hover { text-decoration: underline; }
+.whybox { margin-top: 6px; padding: 8px 10px; border: 1px dashed #4a453e; border-radius: 8px; font-size: 12px; }
+.whybox > * + * { margin-top: 5px; }
+.cap { color: var(--text-3); font-size: 11px; }
+.divider { text-align: center; margin: 14px 0 8px; padding: 5px; border-radius: 0; border: 0; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.item.divider.now { border: 0; border-top: 1px solid var(--accent); }
+.turn-sum { background: #1f2320; border-radius: 8px; padding: 8px 12px; margin: 10px 0 0; font-size: 12px; }
+.turn-sum ul { margin: 4px 0 0; padding-left: 16px; }
+.turn-sum li { margin-bottom: 2px; }
+.dice > small:first-of-type { margin-right: 6px; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .item.now { animation: none; } }
+@media (max-width: 900px) {
+  .feed-col { height: 60vh; min-height: 320px; }
+  .view-opts .keys { display: none; }
+}
+@media (max-width: 700px) {
+  .transport { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; margin: 0; border-radius: 0; }
+  .live { padding-bottom: 110px; }
+  .transport button { height: 40px; width: 42px; }
+  .transport input[type=range] { flex-basis: 100%; order: -1; }
+}
+/* keep the replay controls on screen under the board */
+@media (min-width: 901px) {
+  .live .board { max-height: max(340px, calc(100vh - 425px)); }
+  .live .feed-col { height: calc(100vh - 130px); }
+}

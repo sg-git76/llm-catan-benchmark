@@ -84,14 +84,15 @@ function Pulse({ x, y }: { x: number; y: number }) {
   );
 }
 
-export default function Board({ game, idx }: { game: Game; idx: number }) {
-  const { board: b, players } = game, pc = game.pieces[idx], ev: GameEvent = game.events[idx];
+export default function Board({ game, idx, step }: { game: Game; idx: number; step: GameEvent[] }) {
+  const { board: b, players } = game, pc = game.pieces[idx], ev: GameEvent = game.events[idx], built = step.find(e => e.type === 'build'), rolled = step.find(e => e.type === 'roll');
   const mid = (e: number) => { const A = b.vertices[b.edges[e].a], B = b.vertices[b.edges[e].b]; return { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }; };
   const rh = b.hexes[ev.s.robber];
   return (
     <svg className="board" viewBox="-358 -312 716 624" role="img" aria-label="Catan board">
       <Island board={b} />
-      {ev.type === 'robber' && (
+      {b.hexes.filter(h => rolled?.type === 'roll' && h.num === rolled.roll && h.id !== rh.id).map(h => <polygon key={h.id} points={hexPoints(h.cx, h.cy, b.size - 5)} fill="none" stroke="#fff3c4" strokeWidth={4} />)}
+      {step.some(e => e.type === 'robber') && (
         <polygon points={hexPoints(rh.cx, rh.cy, b.size - 5)} fill="none" stroke="#fff" strokeWidth={3}>
           <animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite" />
         </polygon>
@@ -113,7 +114,7 @@ export default function Board({ game, idx }: { game: Game; idx: number }) {
         return <path key={v} transform={`translate(${V.x},${V.y})`} fill={players[o].color} stroke="#111" strokeWidth={2} strokeLinejoin="round"
           d={pc.vCity[v] ? 'M-13 10 V-4 L-6 -12 L1 -4 V-2 H13 V10 Z' : 'M-8.5 8 V-2 L0 -10.5 L8.5 -2 V8 Z'} />;
       })}
-      {ev.type === 'build' && <Pulse {...(ev.what === 'road' ? mid(ev.e) : { x: b.vertices[ev.v].x, y: b.vertices[ev.v].y })} />}
+      {built?.type === 'build' && <Pulse {...(built.what === 'road' ? mid(built.e) : { x: b.vertices[built.v].x, y: b.vertices[built.v].y })} />}
     </svg>
   );
 }

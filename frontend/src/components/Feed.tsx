@@ -1,99 +1,126 @@
 'use client';
-import { memo, useEffect, useRef, useState } from 'react';
-import { Dot, Seg } from './Bits';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Dot } from './Bits';
 import { Cards } from './Resources';
 import { pct, planText, signed, spell } from '@/lib/format';
+import { handChange, isPrivate, produced, stolen, summarise, whyFor, type Step, type Turn } from '@/lib/replay';
 import type { Game, GameEvent, RobberPick } from '@/lib/types';
 
-type Tab = 'chat' | 'deals' | 'think' | 'note' | 'log';
-const TABS: [Tab, string][] = [['chat', 'Table chat'], ['deals', 'Negotiations'], ['think', 'Private reasoning'], ['note', 'Plan & notebook'], ['log', 'Event log']];
-const SHOW: Record<Tab, GameEvent['type'][] | null> = {
-  chat: ['chat', 'offer', 'counter', 'accept', 'reject', 'win', 'moment'],
-  deals: ['offer', 'counter', 'accept', 'reject', 'trade', 'win'],
-  think: ['thought', 'decide', 'win'],
-  note: ['goal', 'order', 'advice', 'notes', 'threats', 'read', 'win'],
-  log: null,
-};
-
-function Who({ game, i }: { game: Game; i: number }) {
+const Who = ({ game, i }: { game: Game; i: number }) => {
   const p = game.players[i], twin = game.players.filter(x => x.id === p.id).length > 1;
   return <span className="who" style={{ color: p.color }}>{p.name}{twin && ` ${p.seat}`}</span>;
-}
-
+};
 const pick = (p: RobberPick | 'hold') => (p === 'hold' ? 'hold the knight' : p.name);
-
 const HOW = { favourite: "its bot's favourite", listed: 'another of its options', own: 'its own idea', auto: 'left it to the bot', save: 'saving cards' };
 
-const Item = memo(function Item({ game, ev, tab }: { game: Game; ev: GameEvent; tab: Tab }) {
-  const t = <span className="t">T{ev.turn}</span>;
+/** Something only the acting model saw. */
+function Private({ game, ev }: { game: Game; ev: GameEvent }) {
   const say = (x?: string) => spell(game.board, x);
-  const who = ev.p != null && <Who game={game} i={ev.p} />;
-  const isOffer = ev.type === 'offer' || ev.type === 'counter';
+  switch (ev.type) {
+    case 'thought': return <div className="body think">{say(ev.text)}{ev.reasoning && <details><summary>Full reasoning</summary><div className="reasoning">{say(ev.reasoning)}</div></details>}</div>;
+    case 'notes': return <details><summary>Notebook</summary><div className="reasoning">{say(ev.text)}</div></details>;
+    case 'threats': return <div className="body"><span className="pill warn">open threats</span><div className="pre">{say(ev.text)}</div></div>;
+    case 'order': return <div className="body"><span className="pill">order to its bot</span>{say(ev.text)}</div>;
+    case 'goal': return <div className="body"><span className="pill">new plan</span>{say(planText(ev.goal))} <span className="muted">(was: {say(planText(ev.prev))})</span></div>;
+    case 'advice': return <div className="body"><span className="pill">bot&apos;s options</span><span className="muted">{ev.options.map(o => say(planText(o))).join(' · ')}</span><br />Going for {say(planText(ev.chose))}: {HOW[ev.how]}</div>;
+    case 'decide': return (
+      <div className="body"><span className="pill">{ev.knight ? 'knight choice' : 'robber choice'}</span>
+        first pick: {pick(ev.first)}; final: <b>{pick(ev.final)}</b> <span className={'pill' + (ev.changed ? ' warn' : '')}>{ev.changed ? 'changed its mind' : ev.debated ? 'stood its ground' : 'no debate'}</span>
+        {ev.swayedBy != null && <>swayed by <Who game={game} i={ev.swayedBy} /></>}</div>
+    );
+    case 'read': return (
+      <details><summary>Card guesses{ev.acc != null && ` (${pct(ev.acc)} right)`}</summary>
+        {game.players.map(p => { const g = ev.guess[p.seat]; return g && <div key={p.i} className="guess"><Dot color={p.color} />{p.name}: guessed <Cards hand={g} /></div>; })}</details>
+    );
+    default: return null;
+  }
+}
 
-  if (tab === 'log') return (
-    <div className="log">T{ev.turn} {who} {ev.type === 'chat' || ev.type === 'thought' ? `[${ev.type}] “${say(ev.text)}”` : ev.text ? say(ev.text) : ev.type}
-      {isOffer && <> [{ev.type} → {game.players[ev.to].name}: <Cards hand={ev.give} /> for <Cards hand={ev.get} />]</>}
-      {ev.type === 'trade' && ` [Δ ${signed(ev.dP)} / ${signed(ev.dQ)}]`}</div>
+function Recap({ game, turn, view }: { game: Game; turn: Turn; view: number | null }) {
+  const s = summarise(game, turn, view);
+  if (!s) return null;
+  return (
+    <div className="turn-sum">
+      <div className="cap">Turn {turn.n} summary: <Who game={game} i={s.p} /></div>
+      <ul>
+        {s.roll != null && <li>Rolled {s.roll}</li>}
+        {s.trades.map((t, k) => <li key={k}>Traded <Cards hand={t.give} /> for <Cards hand={t.get} /> with <Who game={game} i={t.with} /></li>)}
+        {!s.trades.length && s.offers > 0 && <li>{s.offers} {s.offers === 1 ? 'offer' : 'offers'}, no deal</li>}
+        {s.did.map((d, k) => <li key={k}>{d[0]?.toUpperCase() + d.slice(1)}</li>)}
+        {!s.did.length && !s.trades.length && <li>Built nothing</li>}
+        <li>{s.points.length ? <>Points: {s.points.map((p, k) => <span key={p.p}>{k > 0 && ', '}<Who game={game} i={p.p} /> {p.from} → {p.to}</span>)}</> : 'No change in points'}</li>
+      </ul>
+    </div>
   );
+}
+
+interface ItemProps { game: Game; step: Step; now: boolean; view: number | null; reasoning: boolean; turn: Turn | null; prev: Turn | null }
+
+const Item = memo(function Item({ game, step, now, view, reasoning, turn, prev }: ItemProps) {
+  const [open, setOpen] = useState(false);
+  const ev = step.events[0], say = (x?: string) => spell(game.board, x);
+  const why = useMemo(() => (reasoning || (view != null && ev.p !== view) ? [] : whyFor(game, ev)), [game, ev, view, reasoning]);
+  const who = ev.p != null && <Who game={game} i={ev.p} />;
+  const sees = (p: number | null) => view == null || view === p;
+  const cls = (c: string) => `item ${c}${now ? ' now' : ''}`;
+  const whyBtn = why.length > 0 && <button className="why" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Why?'}</button>;
+  const whyBox = open && why.length > 0 && <div className="whybox"><div className="cap">Private to {game.players[ev.p!].name}</div>{why.map(w => <Private key={w.idx} game={game} ev={w} />)}</div>;
+  const award = step.events.filter(e => e.type === 'award').map(e => <div key={e.idx} className="terms">🏅 {e.p != null && <Who game={game} i={e.p} />} {e.text}</div>);
+  const act = (body: React.ReactNode, more?: React.ReactNode) => <div className={cls('act')}><div className="line"><span>{who} {body}</span>{whyBtn}</div>{more}{award}{whyBox}</div>;
+
+  if (isPrivate(ev)) return <div className={cls('priv')}><div className="line"><span>{who} <span className="muted">privately</span></span></div><Private game={game} ev={ev} /></div>;
 
   switch (ev.type) {
-    case 'win': return <div className="msg sys">🏆 {say(ev.text)}</div>;
-    case 'moment': return <div className="msg sys">📣 {ev.text} Table talk is open.</div>;
-    case 'chat': return <div className="msg">{who}{t}<div className="body">{say(ev.text)}</div></div>;
-    case 'thought': return (
-      <div className="msg thought">{who}{t}<div className="body">{say(ev.text)}</div>
-        {ev.reasoning && <details><summary>Full reasoning</summary><div className="reasoning">{say(ev.reasoning)}</div></details>}</div>
+    case 'start': return <div className={cls('sys')}>Setup: each player&apos;s bot places two settlements and two roads.</div>;
+    case 'turn': return <>{prev && <Recap game={game} turn={prev} view={view} />}<div className={cls('divider')}><span>Turn {ev.turn} · {who}</span></div></>;
+    case 'moment': return <div className={cls('sys')}>📣 {ev.text}</div>;
+    case 'win': return <>{turn && <Recap game={game} turn={turn} view={view} />}<div className={cls('win')}>🏆 {who} wins on turn {ev.turn}</div></>;
+    case 'chat': return <div className={cls('chat')}><div className="line">{who}{whyBtn}</div><div className="body">{say(ev.text)}</div>{whyBox}</div>;
+    case 'roll': {
+      const made = step.events.find(e => e.type === 'produce');
+      const body = act(<>rolls <span className="die">{ev.dice[0]}</span><span className="die">{ev.dice[1]}</span> <b>{ev.roll}</b></>,
+        made ? <div className="got">{produced(game, made.text).map(x => <span key={x.p}><Who game={game} i={x.p} /> <Cards hand={x.hand} /></span>)}</div> : <div className="got muted">{ev.roll === 7 ? 'Robber!' : 'Nobody gets cards'}</div>);
+      // the first turn starts with a roll, not a "turn" event
+      return turn?.start === ev.idx ? <><div className="divider"><span>Turn {ev.turn} · {who}</span></div>{body}</> : body;
+    }
+    case 'offer': case 'counter': return (
+      <div className={cls('deal')}><div className="line"><span><span className={`kind ${ev.type}`}>{ev.type}</span> {who} → <Who game={game} i={ev.to} /></span>{whyBtn}</div>
+        <div className="terms">gives <Cards hand={ev.give} /> wants <Cards hand={ev.get} /></div>
+        {ev.text && <div className="pitch">“{say(ev.text)}”</div>}{whyBox}</div>
     );
-    case 'advice': return <div className="msg">{who}{t} <span className="pill">instinct</span><div className="body"><span className="muted">Best first (the model saw them shuffled): {ev.options.map(o => say(planText(o))).join(' · ')}</span><br />Going for <b>{say(planText(ev.chose))}</b>: {HOW[ev.how]}</div></div>;
-    case 'order': return <div className="msg">{who}{t} <span className="pill">order to its bot</span><div className="body">{say(ev.text)}</div></div>;
-    case 'goal': return <div className="msg">{who}{t} <span className="pill">plan</span><div className="body"><b>{say(planText(ev.goal))}</b> <span className="muted">(was: {say(planText(ev.prev))})</span></div></div>;
-    case 'decide': return (
-      <div className="deal"><div className="head"><span><span className="kind counter">{ev.knight ? 'Knight' : 'Robber'}</span> {who}</span>{t}</div>
-        <div className="terms">Instinct: {ev.gutPlays ? pick(ev.gut[0]) : 'hold the knight'}</div>
-        <div className="terms">First pick: {pick(ev.first)}</div>
-        <div className="terms">Final: <b>{pick(ev.final)}</b> <span className={'pill' + (ev.changed ? ' warn' : '')}>{ev.changed ? 'changed its mind' : ev.debated ? 'stood its ground' : 'no debate'}</span>
-          {ev.swayedBy != null && <>swayed by <Who game={game} i={ev.swayedBy} /></>}</div></div>
-    );
-    case 'threats': return <div className="msg">{who}{t} <span className="pill warn">open threats</span><div className="body pre">{say(ev.text)}</div></div>;
-    case 'notes': return <div className="msg">{who}{t} <span className="pill">notebook</span><div className="body pre">{say(ev.text)}</div></div>;
-    case 'read': return (
-      <div className="msg">{who}{t} <span className="pill">card guesses{ev.acc != null && ` · ${pct(ev.acc)} right`}</span>
-        <div className="body">{game.players.map(p => { const g = ev.guess[p.seat]; return g && <div key={p.i} className="guess"><Dot color={p.color} />{p.name}: guessed <Cards hand={g} />, had <Cards hand={ev.s.players[p.i].res} /></div>; })}</div></div>
-    );
-    case 'trade': return (
-      <div className="deal done"><div className="head"><span className="kind trade">Trade done</span>{t}</div>
-        <div className="terms">{who} gives <Cards hand={ev.give} /></div>
-        <div className="terms"><Who game={game} i={ev.to} /> gives <Cards hand={ev.get} /></div>
-        <div className="score" title="Scored after the game by the bot's value function. Players never see this.">Value to each side: {game.players[ev.p].name} <b className={ev.dP >= 0 ? 'pos' : 'neg'}>{signed(ev.dP)}</b> · {game.players[ev.to].name} <b className={ev.dQ >= 0 ? 'pos' : 'neg'}>{signed(ev.dQ)}</b>
-          {ev.kingmaking && <> <span className="pill bad">kingmaking</span></>}</div></div>
-    );
-    case 'offer': case 'counter': case 'accept': case 'reject':
-      if (tab === 'chat') return <div className="msg">{who}{t} <span className="pill">{ev.type} → {game.players[ev.to].name.split(' ')[0]}</span><div className="body">{say(ev.text)}</div></div>;
+    case 'reject': return <div className={cls('deal')}><div className="line"><span><span className="kind reject">No deal</span> {who} turns down <Who game={game} i={ev.to} /></span>{whyBtn}</div>{ev.text && <div className="pitch">“{say(ev.text)}”</div>}{whyBox}</div>;
+    case 'accept': {
+      const t = step.events.find(e => e.type === 'trade');
       return (
-        <div className="deal"><div className="head"><span><span className={`kind ${ev.type}`}>{ev.type}</span> {who} → <Who game={game} i={ev.to} /></span>{t}</div>
-          {isOffer && <div className="terms">gives <Cards hand={ev.give} /> wants <Cards hand={ev.get} /></div>}
-          {ev.text && <div className="pitch">“{say(ev.text)}”</div>}</div>
+        <div className={cls('deal done')}><div className="line"><span><span className="kind accept">Deal</span> {who} accepts <Who game={game} i={ev.to} />&apos;s offer</span>{whyBtn}</div>
+          {ev.text && <div className="pitch">“{say(ev.text)}”</div>}
+          {t?.type === 'trade' && <><div className="terms"><Who game={game} i={t.p} /> gives <Cards hand={t.give} /> · <Who game={game} i={t.to} /> gives <Cards hand={t.get} /></div>
+            {reasoning && view == null && <div className="score" title="Worked out after the game. The players never see it.">Bot&apos;s rating of the deal: {game.players[t.p].name} <b className={t.dP >= 0 ? 'pos' : 'neg'}>{signed(t.dP)}</b> · {game.players[t.to].name} <b className={t.dQ >= 0 ? 'pos' : 'neg'}>{signed(t.dQ)}</b>{t.kingmaking && <> <span className="pill bad">kingmaking</span></>}</div>}</>}
+          {whyBox}</div>
       );
-    default: return null;
+    }
+    case 'discard': return act(<>discards {step.events.map(e => e.text?.replace('discards ', '')).join(', ')}</>);
+    case 'robber': {
+      const steal = step.events.find(e => e.type === 'steal');
+      return act(say(ev.text), steal && ev.victim != null && <div className="terms">steals {sees(ev.p) || sees(ev.victim) ? <Cards hand={stolen(game, steal)} /> : 'a card'} from <Who game={game} i={ev.victim} /></div>);
+    }
+    case 'dev': {
+      const card = (ev as { card?: string }).card, gain = /Monopoly|Plenty/.test(ev.text ?? '') && ev.p != null ? handChange(game, ev.p, ev.idx - 1, ev.idx) : null;
+      return act(<>{ev.text}{card && sees(ev.p) && <span className="muted"> ({card})</span>}</>, gain && <div className="terms">takes <Cards hand={gain} /></div>);
+    }
+    default: return act(say(ev.text));
   }
 });
 
-export default function Feed({ game, idx }: { game: Game; idx: number }) {
-  const [tab, setTab] = useState<Tab>(game.chat ? 'chat' : 'deals');
-  const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set());
+export default function Feed({ game, steps, cur, turns, view, reasoning }: { game: Game; steps: Step[]; cur: number; turns: Turn[]; view: number | null; reasoning: boolean }) {
   const box = useRef<HTMLDivElement>(null), stick = useRef(true);
-  const types = SHOW[tab];
-  const items = game.events.slice(0, idx + 1).filter(e =>
-    (!types || types.includes(e.type)) && !(tab === 'chat' && e.type !== 'win' && !e.text) && (e.type === 'win' || e.p == null || !hidden.has(e.p)));
+  const turnOf = useMemo(() => { let t = 0; return steps.map(s => { while (t + 1 < turns.length && turns[t + 1].start <= s.start) t++; return t; }); }, [steps, turns]);
   // follow the newest line unless the reader has scrolled up
-  useEffect(() => { if (stick.current && box.current) box.current.scrollTop = box.current.scrollHeight; }, [items.length, tab]);
-  const toggle = (i: number) => setHidden(h => { const n = new Set(h); if (!n.delete(i)) n.add(i); return n; });
+  useEffect(() => { if (stick.current && box.current) box.current.scrollTop = box.current.scrollHeight; }, [cur, steps]);
   return (
     <div className="feed-col card">
-      <Seg value={tab} options={TABS} onChange={t => { stick.current = true; setTab(t); }} />
-      <div className="feed-filter">{game.players.map(p => <label key={p.i}><input type="checkbox" checked={!hidden.has(p.i)} onChange={() => toggle(p.i)} /><Dot color={p.color} />{p.name}</label>)}</div>
-      <div className="feed" ref={box} onScroll={e => { const b = e.currentTarget; stick.current = b.scrollHeight - b.scrollTop - b.clientHeight < 60; }}>
-        {items.length ? items.map(e => <Item key={e.idx} game={game} ev={e} tab={tab} />) : <p className="hint">Nothing here yet{tab === 'chat' && !game.chat ? ': table chat was off in this game' : ''}.</p>}
+      <div className="feed" ref={box} tabIndex={0} role="log" aria-label="Game feed" onScroll={e => { const b = e.currentTarget; stick.current = b.scrollHeight - b.scrollTop - b.clientHeight < 80; }}>
+        {steps.slice(0, cur + 1).map((s, i) => <Item key={s.start} game={game} step={s} now={i === cur} view={view} reasoning={reasoning} turn={turns[turnOf[i]]} prev={turns[turnOf[i] - 1] ?? null} />)}
       </div>
     </div>
   );
