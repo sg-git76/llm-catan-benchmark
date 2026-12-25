@@ -41,9 +41,5 @@ cd frontend; npm install; npm run dev -- -p 8765   # the site, at http://localho
 | `runs/<RUN_ID>/` | `settings.json`, `schedule.json`, `games/<id>.jsonl` (events), `calls.jsonl` (every prompt, reply, reasoning, error and cost) |
 | `frontend/` | the site (Next.js, TypeScript): Results, Games with move-by-move replay, Method. Reads the last exported run from `public/data` |
 
-## Not built yet
-- Judge pass: deception, promises and toxicity, labelled from `calls.jsonl` and game logs.
-- Ablation pass: persuasion and steering, measured by re-asking a decision with the pitch or chat removed.
-- Watching a game live while it runs.
 
 Note: Catanatron is GPL-3.0.
