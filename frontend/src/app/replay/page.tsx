@@ -68,7 +68,7 @@ function Replay({ game, meta, at }: { game: Game; meta?: GameMeta; at: number })
     <>
       <div className="replay-head">
         <Link href="/games/">← Games</Link>
-        {meta && <span><b>Game {meta.id}</b> <span className="muted">chat {meta.chat ? 'on' : 'off'}{meta.personas && Object.entries(meta.personas).map(([m, x]) => ` · ${game.players.find(p => p.id === m)?.name} told to play ${x === 'pride' ? 'with pride' : x}`)} · {meta.turns} turns · {meta.trades} trades</span></span>}
+        {meta && <span><b>Game {meta.id}</b> <span className="muted">chat {meta.chat ? 'on' : 'off'}{meta.personas && Object.values(meta.personas).every(x => x === 'human-like') ? ' · everyone told to talk like people' : meta.personas && Object.entries(meta.personas).map(([m, x]) => ` · ${game.players.find(p => p.id === m)?.name} told to play ${x === 'pride' ? 'with pride' : x}`)} · {meta.turns} turns · {meta.trades} trades</span></span>}
       </div>
       <div className="live">
         <div>

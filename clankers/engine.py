@@ -14,6 +14,7 @@ from .agents import MockAgent, OpenRouterAgent
 from .builder import Builder
 from .memory import CardCounter
 from .negotiation import Negotiator
+from .promises import PromiseBook
 from .observe import RES, dev_hand, edge_index, export_board, fmt, hand, hex_index, node_name, snapshot
 
 COLORS = [Color.RED, Color.BLUE, Color.ORANGE, Color.WHITE]
@@ -64,6 +65,7 @@ class GameContext:
         self.moments, self.talks = set(), 0
         self.stop = False
         self.devs_started = False
+        self.promises = PromiseBook(self)
         self.neg = Negotiator(self)
         self._log = open(log_path, "w", encoding="utf-8")
 
@@ -137,6 +139,8 @@ class GameContext:
             if not st.is_initial_build_phase:
                 self.tell(f"{a.color.value} built a {what}" + ("" if what == "road" else f" on {node_name(self.game, a.value)}"))
             self.emit("build", a.color, what=what, setup=st.is_initial_build_phase or None, text=f"builds a {what}", **kw)
+            if what == "settlement":
+                self.promises.settled(a.color, a.value)
             return None
         if t == ActionType.MOVE_ROBBER:
             coord, victim = a.value
@@ -152,6 +156,8 @@ class GameContext:
                       text=f"moves the robber to {(tile.resource or 'desert').lower()} {tile.number or ''}".strip())
             if victim is not None:
                 self.emit("steal", a.color, victim=victim, text=f"steals a card from {victim.value}")
+            self.promises.robber(a.color, coord, victim)
+            if victim is not None:
                 return ("robbed", victim, a.color)
             return None
         if t == ActionType.END_TURN:
@@ -297,10 +303,16 @@ class GameContext:
             self.awards(before)
             if follow and follow[0] == "robbed":
                 _, victim, robber = follow
-                await self.neg.react(victim, f"{robber.value} just moved the robber onto you and stole a card.")
+                broke = [p for p in self.promises.broken if p.to == victim and p.by == robber]
+                self.promises.broken = [p for p in self.promises.broken if p not in broke]
+                await self.neg.react(victim, f"{robber.value} just moved the robber onto you and stole a card."
+                                     + "".join(f" On T{p.made} they had promised you {p.text}." for p in broke))
+            await self.neg.broken_promises()
             if st.current_prompt != ActionPrompt.MOVE_ROBBER and self.game.winning_color() is None:
                 await self.neg.replies()  # anyone named while the robber was being discussed
             if action.action_type == ActionType.END_TURN and self.game.winning_color() is None:
+                self.promises.turn_over()
+                await self.neg.settle_promises()
                 await self.maybe_talk()
         win = self.game.winning_color()
         placing = sorted(self.order, key=lambda c: (-self.snap(c)["vp"], c != win))

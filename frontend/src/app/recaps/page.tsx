@@ -5,6 +5,7 @@ import { Suspense, useMemo, useState } from 'react';
 import { Dot, Status } from '@/components/Bits';
 import { toGame, useGames, useJson, useRecaps } from '@/lib/data';
 import { spell } from '@/lib/format';
+import { TermsRow } from '@/components/Feed';
 import { Cards } from '@/components/Resources';
 import type { Game, GameEvent, GameLog, Recap, RecapTag } from '@/lib/types';
 
@@ -39,7 +40,10 @@ function Line({ game, ev }: { game: Game; ev: GameEvent }) {
   const who = <span className="who" style={{ color: p.color }}>{p.name}</span>;
   if (ev.type === 'thought') return <div className="quote private"><div>{who} <span className="pill">private thought</span></div>{text}</div>;
   if (ev.type === 'chat') return <div className="quote"><div>{who} <span className="muted">says</span></div>{text}</div>;
-  if (ev.type === 'offer' || ev.type === 'counter') return <div className="quote"><div>{who} <span className="muted">offers {game.players[ev.to].name}</span> <Cards hand={ev.give} /> <span className="muted">for</span> <Cards hand={ev.get} /></div>{text}</div>;
+  if (ev.type === 'offer' || ev.type === 'counter') return <div className="quote"><div>{who} <span className="muted">offers {game.players[ev.to].name}</span> <Cards hand={ev.give} /> <span className="muted">for</span> <Cards hand={ev.get} /></div>{(ev.promise || ev.wants) && <TermsRow game={game} p={ev.p} to={ev.to} t={{ give: {}, get: {}, promise: ev.promise, wants: ev.wants }} />}{text}</div>;
+  if (ev.type === 'ask') return <div className="quote"><div>{who} <span className="muted">asks the table</span></div><TermsRow game={game} p={ev.p} to={null} t={ev} />{text}</div>;
+  if (ev.type === 'answer') return <div className="quote"><div>{who} <span className="muted">{ev.decision === 'yes' ? 'says yes' : ev.decision === 'no' ? 'says no' : 'answers with an offer'}</span></div>{ev.decision === 'offer' && <TermsRow game={game} p={ev.p} to={ev.to} t={ev} />}{text}</div>;
+  if (ev.type === 'promise_end' && ev.claim) return <div className="quote act"><span className="who" style={{ color: game.players[ev.to].color }}>{game.players[ev.to].name}</span> says {who} {ev.status === 'kept' ? 'kept' : 'broke'} the promise</div>;
   return <div className="quote act">{who} {text}</div>;
 }
 

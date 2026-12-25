@@ -144,6 +144,7 @@ class Builder(AlphaBetaPlayer):
     def __init__(self, color, depth=2):
         super().__init__(color, AlphaBetaPlayer.Params(depth=depth))
         self.plan, self.avoid, self.card = ["auto"], set(), None  # card: (name, resources) to play this turn
+        self.promised = set()  # spots promised to be left alone (promises.py)
         self.unread = []  # steps of the last plan that made no sense: skipped, and the LLM is told
         self._dev, self._root = 40, None
 
@@ -187,7 +188,8 @@ class Builder(AlphaBetaPlayer):
         self._dev = dev_card_value(game.state, self.color)
         if not self.llm:
             return super().decide(game, playable_actions)
-        self._allowed = orders.allowed(game, self.color, self.plan, self.avoid, self.card)
+        named = {orders.parse(s)[1] for s in self.plan if s.startswith("settlement at")}
+        self._allowed = orders.allowed(game, self.color, self.plan, self.avoid | (self.promised - named), self.card)
         if len(self._allowed) == 1:
             return self._allowed[0]
         self._root = len(game.state.action_records)

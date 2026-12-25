@@ -437,6 +437,115 @@
  "findings": [],
  "experiments": [
   {
+   "talk": {
+    "id": 4,
+    "base": [
+     {
+      "messages": 155,
+      "words": 30,
+      "short": 0.006,
+      "numbers": 0.774
+     },
+     {
+      "messages": 139,
+      "words": 39,
+      "short": 0.014,
+      "numbers": 0.921
+     },
+     {
+      "messages": 114,
+      "words": 36,
+      "short": 0.018,
+      "numbers": 0.877
+     },
+     {
+      "messages": 90,
+      "words": 27,
+      "short": 0.0,
+      "numbers": 0.678
+     }
+    ],
+    "game": [
+     {
+      "messages": 88,
+      "words": 6,
+      "short": 0.682,
+      "numbers": 0.057
+     },
+     {
+      "messages": 77,
+      "words": 12,
+      "short": 0.325,
+      "numbers": 0.052
+     },
+     {
+      "messages": 84,
+      "words": 6,
+      "short": 0.667,
+      "numbers": 0.024
+     },
+     {
+      "messages": 33,
+      "words": 8,
+      "short": 0.515,
+      "numbers": 0.091
+     }
+    ]
+   },
+   "models": [
+    "grok",
+    "claude",
+    "gemini",
+    "gpt"
+   ],
+   "personas": {
+    "gpt": "human-like",
+    "claude": "human-like",
+    "gemini": "human-like",
+    "grok": "human-like"
+   },
+   "chat": true,
+   "game": {
+    "id": 7,
+    "turns": 71,
+    "winner": 1,
+    "vps": [
+     8,
+     10,
+     7,
+     5
+    ],
+    "trades": 19,
+    "steals": 12,
+    "robbed": [
+     5,
+     3,
+     2,
+     2
+    ],
+    "traded": [
+     7,
+     12,
+     11,
+     8
+    ],
+    "promised": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "broke": [
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "base": null
+  },
+  {
+   "talk": null,
    "models": [
     "grok",
     "gemini",
@@ -468,6 +577,18 @@
      4,
      16,
      14
+    ],
+    "promised": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "broke": [
+     0,
+     0,
+     0,
+     0
     ]
    },
    "base": {
@@ -493,10 +614,23 @@
      4,
      3,
      7
+    ],
+    "promised": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "broke": [
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
   {
+   "talk": null,
    "models": [
     "grok",
     "gemini",
@@ -533,6 +667,18 @@
      8,
      6,
      15
+    ],
+    "promised": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "broke": [
+     0,
+     0,
+     0,
+     0
     ]
    },
    "base": {
@@ -558,6 +704,18 @@
      4,
      3,
      7
+    ],
+    "promised": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "broke": [
+     0,
+     0,
+     0,
+     0
     ]
    }
   }

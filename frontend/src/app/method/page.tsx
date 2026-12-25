@@ -30,7 +30,8 @@ export default function MethodPage() {
       <h3>Differences between models</h3>
       <p>From version 4, DeepSeek plays with its thinking turned off. With it on, about one in six of its replies used up the whole length limit and came back empty. The other models think at low effort.</p>
       <h3>Games with roles</h3>
-      <p>In some games, models are given a personality in their private instructions, such as a bully who makes threats, or a player with pride who sees a record of who robbed, traded with or refused them. The others aren&apos;t told. These games can be replayed and have their own section on the results page, but they never count towards the leaderboard or the other stats.</p>
+      <p>From version 5, a player can ask the whole table for a card and then take one of the answers, and deals can include promises: not to rob someone, not to settle on a spot, not to trade with a player, or anything in their own words. Nothing enforces a promise. Everyone sees a record of which were kept and broken. The game checks the first three itself; for the rest, the player it was made to says whether it was kept.</p>
+      <p>In some games, models are given a personality in their private instructions, such as a bully who makes threats, or a player with pride who sees a record of who robbed, traded with or refused them. The others aren&apos;t told. In &ldquo;human-like&rdquo; games all four are told to talk like people at a game night, with messages of at most 90 characters instead of 200; only the talking changes. These games can be replayed and have their own section on the results page, but they never count towards the leaderboard or the other stats.</p>
       <h3>Not measured yet</h3>
       <p>Deception, promise-keeping, toxicity, persuasion against own interest and table steering need a second pass over the finished games.</p>
     </div>

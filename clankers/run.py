@@ -192,7 +192,8 @@ def main():
     ap.add_argument("--plan", action="store_true", help="print the schedule and exit")
     ap.add_argument("--check", action="store_true", help="one tiny paid call per model, then exit")
     ap.add_argument("--smoke", action="store_true", help="2 real games seating every model, in runs/smoke-v<N>, capped at $10 (--games 1 for just one)")
-    ap.add_argument("--persona", metavar="MODEL=NAME,...", help="with --smoke: one game where models play roles the others are not told about, e.g. claude=pride,grok=pride")
+    ap.add_argument("--persona", metavar="MODEL=NAME,...", help="with --smoke: one game where models play roles the others are not told about, e.g. claude=pride,grok=pride, or all=human-like")
+    ap.add_argument("--seed", type=int, help="board and dice seed, for a board other than BASE_SEED")
     ap.add_argument("--chat-off", action="store_true", help="with --smoke: play without table chat, in its own run folder")
     ap.add_argument("--budget", type=float, help="spending cap in dollars for this run")
     a = ap.parse_args()
@@ -202,6 +203,8 @@ def main():
         ap.error("--chat-off needs --smoke and cannot be combined with --persona")
     cfg = Config()
     over = {k: v for k, v in dict(n_games=a.games, run_id=a.run).items() if v}
+    if a.seed is not None:
+        over["base_seed"] = a.seed
     if a.offline:
         over["offline"] = True
         over.setdefault("run_id", "offline")  # never mix mock games into a real run
@@ -215,11 +218,13 @@ def main():
             cfg = replace(cfg, run_id=a.run or f"smoke-v{PROTOCOL}-chatoff")
         if a.persona:
             roles = dict(x.partition("=")[::2] for x in a.persona.split(","))
+            if "all" in roles:
+                roles = {m: roles["all"] for m in sched[0]["seats"]}
             sched = [g for g in sched if set(roles) <= set(g["seats"])][:1]
             if not set(roles.values()) <= set(PERSONAS) or not sched:
                 ap.error(f"--persona must be MODEL=NAME,... with models seated together and names from: {', '.join(PERSONAS)}")
             sched[0].update(kind="persona", personas=roles)
-            cfg = replace(cfg, run_id=a.run or "persona-" + "-".join(f"{m}-{n}" for m, n in roles.items()))
+            cfg = replace(cfg, run_id=a.run or "persona-" + (next(iter(roles.values())) + f"-{cfg.base_seed}" if len(roles) == 4 and len(set(roles.values())) == 1 else "-".join(f"{m}-{n}" for m, n in roles.items())))
         return asyncio.run(run(cfg, sched))
     if a.budget:
         cfg = replace(cfg, budget_usd=a.budget)

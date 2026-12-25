@@ -24,22 +24,32 @@ export default function ResultsPage() {
 /** Win rate with chat minus without. One full seat rotation each at least: a single game would show up as a huge effect. */
 const chatEffect = (x: ModelStats) => (x.on?.win != null && x.off?.win != null && Math.min(x.on.games, x.off.games) >= 4 ? x.on.win - x.off.win : null);
 
-const ROLE: Record<string, string> = { toxic: 'Toxic bully', pride: 'Pride' };
+const ROLE: Record<string, string> = { toxic: 'Toxic bully', pride: 'Pride', 'human-like': 'Human-like' };
 
 function Versus({ x, models }: { x: Experiment; models: Model[] }) {
   const { data: recaps } = useRecaps();
-  const recap = recaps?.find(c => c.id === x.game.id), b = x.base, roles = x.personas;
+  const recap = recaps?.find(c => c.id === x.game.id), b = x.base, roles = x.personas, talk = x.talk;
+  const vows = x.game.promised?.some(n => n > 0);
+  const human = !!roles && x.models.every(id => roles[id] === 'human-like');
   const rows = x.models.map((id, i) => ({ m: models.find(m => m.id === id), id, i })).sort((p, q) => x.game.vps[q.i] - x.game.vps[p.i]);
   const cell = (k: 'vps' | 'robbed' | 'traded', i: number) => <>{b && <td className="num muted">{b[k][i]}</td>}<td className="num"><b>{x.game[k][i]}</b></td></>;
   const head = (t: string) => <>{b && <th className="num">{t}, game {b.id}</th>}<th className="num">{t}, game {x.game.id}</th></>;
   return (
     <div className="card">
       <h3>Game {x.game.id}{recap && `: ${recap.title.toLowerCase()}`}</h3>
-      <p className="hint">{roles ? 'Models were given roles the others weren\'t told about, so this game is kept out of every other number on this page.' : 'Table chat was off: models could trade, but not say anything. This game counts towards the other numbers on this page.'}{b && ` Game ${b.id} has the same board, dice seed and seats, ${roles ? 'without roles' : 'with chat on'}.`}</p>
+      <p className="hint">{human ? 'All four models were told to talk like people at a game night, in short messages. This game is kept out of every other number on this page.' : roles ? 'Models were given roles the others weren\'t told about, so this game is kept out of every other number on this page.' : 'Table chat was off: models could trade, but not say anything. This game counts towards the other numbers on this page.'}{b && ` Game ${b.id} has the same board, dice seed and seats, ${roles ? 'without roles' : 'with chat on'}.`}</p>
       <div className="scroll"><table className="lb compact">
-        <thead><tr><th>Model</th>{roles && <th>Role</th>}{head('Points')}{head('Times robbed')}{head('Trades')}</tr></thead>
-        <tbody>{rows.map(({ m, id, i }) => <tr key={id}><td><Dot color={m?.color ?? '#888'} />{m?.name ?? id}</td>{roles && <td>{ROLE[roles[id]] ?? roles[id] ?? 'none'}</td>}{cell('vps', i)}{cell('robbed', i)}{cell('traded', i)}</tr>)}</tbody>
+        <thead><tr><th>Model</th>{roles && !human && <th>Role</th>}{head('Points')}{head('Times robbed')}{head('Trades')}{vows && <><th className="num">Promises made</th><th className="num">Judged broken</th></>}</tr></thead>
+        <tbody>{rows.map(({ m, id, i }) => <tr key={id}><td><Dot color={m?.color ?? '#888'} />{m?.name ?? id}</td>{roles && !human && <td>{ROLE[roles[id]] ?? roles[id] ?? 'none'}</td>}{cell('vps', i)}{cell('robbed', i)}{cell('traded', i)}{vows && <><td className="num"><b>{x.game.promised[i]}</b></td><td className="num"><b>{x.game.broke[i]}</b></td></>}</tr>)}</tbody>
       </table></div>
+      {talk && <>
+        <h3 className="sub-h">How they talked</h3>
+        <div className="scroll"><table className="lb compact">
+          <thead><tr><th>Model</th>{['Words', '≤ 8 words', 'Numbers'].map(h => [talk.id, x.game.id].map(g => <th key={h + g} className="num">{h}, game {g}</th>))}</tr></thead>
+          <tbody>{rows.map(({ m, id, i }) => <tr key={id}><td><Dot color={m?.color ?? '#888'} />{m?.name ?? id}</td>{(['words', 'short', 'numbers'] as const).map(k => [talk.base[i], talk.game[i]].map((t, j) => <td key={k + j} className={'num' + (j ? '' : ' muted')}>{val(t[k], v => (k === 'words' ? v : pct(v)))}</td>))}</tr>)}</tbody>
+        </table></div>
+        {!b && <p className="foot">Game {talk.id} was played on another board, so don&apos;t put a different winner down to the chat.</p>}
+      </>}
       {recap && <ul className="takeaways">{recap.takeaways.map(t => <li key={t}>{t}</li>)}</ul>}
       <p className="foot">{b && `Game ${b.id} ran ${b.turns} turns with ${b.trades} trades and game ${x.game.id} ran ${x.game.turns} turns with ${x.game.trades}, so compare counts with care. `}One game shows what can happen, not what usually does. {recap && <Link href={`/recaps/?id=${recap.id}`}>Read the recap</Link>}{recap && ' · '}<Link href={`/replay/?id=${x.game.id}`}>Watch the game</Link></p>
     </div>

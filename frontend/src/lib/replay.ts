@@ -11,7 +11,7 @@ export interface Step { start: number; end: number; events: GameEvent[] }
 export interface Turn { n: number; p: number | null; start: number; end: number }
 
 const follows = (a: GameEvent, e: GameEvent) =>
-  (e.type === 'produce' && a.type === 'roll') || (e.type === 'steal' && a.type === 'robber') || (e.type === 'trade' && a.type === 'accept') ||
+  (e.type === 'produce' && a.type === 'roll') || (e.type === 'steal' && a.type === 'robber') || (e.type === 'trade' && a.type === 'accept') || (e.type === 'promise' && (a.type === 'accept' || a.type === 'trade' || a.type === 'promise')) ||
   (e.type === 'discard' && a.type === 'discard' && a.p === e.p) || e.type === 'award' || e.type === 'end';
 
 /** `view` limits private events to one player; null means the viewer may see everyone's. */
@@ -45,7 +45,7 @@ export function toTurns(game: Game): Turn[] {
 
 /** Private events behind a public one: everything that player wrote since its last public move this turn, or else its latest thought. */
 export function whyFor(game: Game, e: GameEvent): GameEvent[] {
-  if (e.p == null || !['chat', 'offer', 'counter', 'accept', 'reject', 'build', 'bank', 'dev', 'robber'].includes(e.type)) return [];
+  if (e.p == null || !['chat', 'ask', 'answer', 'offer', 'counter', 'accept', 'reject', 'build', 'bank', 'dev', 'robber'].includes(e.type)) return [];
   const out: GameEvent[] = [];
   let fresh = true;
   for (let i = e.idx - 1; i >= 0 && game.events[i].turn === e.turn; i--) {
@@ -88,10 +88,10 @@ export function summarise(game: Game, t: Turn, view: number | null): Summary | n
   const sum: Summary = { p: t.p, roll: null, trades: [], offers: 0, did, points: [] };
   for (const e of events) {
     if (e.type === 'roll') sum.roll = e.roll;
-    else if (e.type === 'offer' || e.type === 'counter') sum.offers++;
+    else if (e.type === 'ask' || e.type === 'offer' || e.type === 'counter' || (e.type === 'answer' && e.decision === 'offer')) sum.offers++;
     else if (e.type === 'trade') sum.trades.push(e.p === t.p ? { with: e.to, give: e.give, get: e.get } : { with: e.p, give: e.get, get: e.give });
     else if (e.type === 'build') count[e.what] = (count[e.what] ?? 0) + 1;
-    else if (e.type === 'bank' || e.type === 'dev' || e.type === 'award' || e.type === 'robber') did.push(e.text ?? '');
+    else if (e.type === 'bank' || e.type === 'dev' || e.type === 'award' || e.type === 'robber' || e.type === 'promise') did.push(e.text ?? '');
   }
   const plural: Record<string, string> = { road: 'roads', settlement: 'settlements', city: 'cities' };
   const built = Object.entries(count).map(([k, n]) => (n > 1 ? `${n} ${plural[k]}` : `a ${k}`));
@@ -104,9 +104,9 @@ export function summarise(game: Game, t: Turn, view: number | null): Summary | n
   return sum;
 }
 
-const BASE: Partial<Record<GameEvent['type'], number>> = { start: 1200, turn: 1600, roll: 1600, build: 1500, robber: 2000, offer: 1800, counter: 1800, accept: 1800, reject: 1200, discard: 1300, dev: 1700, win: 4000 };
+const BASE: Partial<Record<GameEvent['type'], number>> = { start: 1200, turn: 1600, roll: 1600, build: 1500, robber: 2000, ask: 2200, answer: 1800, promise: 2200, promise_end: 2500, offer: 1800, counter: 1800, accept: 1800, reject: 1200, discard: 1300, dev: 1700, win: 4000 };
 /** How long a step stays up at 1×: long enough to read it. */
 export function dwell(step: Step): number {
-  const e = step.events[0], reads = e.type === 'chat' || e.type === 'thought' || e.type === 'offer' || e.type === 'counter' || e.type === 'accept' || e.type === 'reject' || e.type === 'moment';
+  const e = step.events[0], reads = e.type === 'chat' || e.type === 'thought' || e.type === 'ask' || e.type === 'answer' || e.type === 'offer' || e.type === 'counter' || e.type === 'accept' || e.type === 'reject' || e.type === 'moment';
   return (BASE[e.type] ?? 1000) + (reads && e.text ? e.text.split(/\s+/).length * 210 : 0);
 }

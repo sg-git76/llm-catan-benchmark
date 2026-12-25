@@ -34,8 +34,10 @@ export interface ModelStats {
 export type Matrix = Record<string, Record<string, number>>;
 
 /** A game with roles or without chat, next to a normal game on the same board and seats. Lists are in seat order. */
-export interface ExperimentSide { id: number; turns: number; winner: number | null; vps: number[]; trades: number; steals: number; robbed: number[]; traded: number[] }
-export interface Experiment { models: string[]; personas: Record<string, string> | null; chat: boolean; game: ExperimentSide; base: ExperimentSide | null }
+export interface ExperimentSide { id: number; turns: number; winner: number | null; vps: number[]; trades: number; steals: number; robbed: number[]; traded: number[]; promised: number[]; broke: number[] }
+/** How a model talked in one game: typical words per message, share of messages with 8 words or fewer, share with numbers or points. */
+export interface TalkStyle { messages: number; words: number | null; short: number | null; numbers: number | null }
+export interface Experiment { talk: { id: number; base: TalkStyle[]; game: TalkStyle[] } | null; models: string[]; personas: Record<string, string> | null; chat: boolean; game: ExperimentSide; base: ExperimentSide | null }
 
 export interface Results {
   models: Model[];
@@ -75,7 +77,15 @@ interface StartPlayer { color: SeatColor; model: string; name: string; llm: bool
 
 export interface RobberPick { hex: number; victim: number | null; rank: number; name: string }
 
+/** A promise in a deal. `id` and `until` are set once the deal is made. */
+export interface Vow { kind: 'no_robber' | 'leave_spot' | 'no_trade_with' | 'other'; rounds: number; spot?: number; player?: SeatColor; text?: string; id?: number; until?: number }
+interface Terms { give: Hand; get: Hand; promise?: Vow; wants?: Vow }
+
 export type GameEvent =
+  | (By & Terms & { type: 'ask' })
+  | (By & Partial<Terms> & { type: 'answer'; to: number; decision: 'yes' | 'offer' | 'no' })
+  | (By & { type: 'promise'; to: number; promise: Vow })
+  | (By & { type: 'promise_end'; to: number; id: number; status: 'kept' | 'broken' | 'unclear'; claim?: boolean })
   | (Base & { type: 'start'; p: null; chat: boolean; seed: number; players: StartPlayer[]; board: Board })
   | (By & { type: 'build'; what: 'road'; e: number })
   | (By & { type: 'build'; what: 'settlement' | 'city'; v: number })
@@ -83,7 +93,7 @@ export type GameEvent =
   | (By & { type: 'robber'; hex: number; victim: number | null })
   | (By & { type: 'chat'; text: string })
   | (By & { type: 'thought'; text: string; reasoning?: string })
-  | (By & { type: 'offer' | 'counter'; to: number; give: Hand; get: Hand })
+  | (By & { type: 'offer' | 'counter'; to: number } & Terms)
   | (By & { type: 'accept' | 'reject'; to: number })
   | (By & { type: 'trade'; to: number; give: Hand; get: Hand; dP: number; dQ: number; kingmaking: boolean })
   | (By & { type: 'goal'; goal: string; prev: string })

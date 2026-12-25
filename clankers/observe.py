@@ -255,6 +255,9 @@ def observation(gctx, color):
     L += ["", "EVENTS SINCE YOUR LAST DECISION (and a few before):"] + [f"- {priv.get(color, text)}" for text, priv in gctx.public[start:]]
     if gctx.deals:
         L += ["", "PAST TRADES AND FAILED OFFERS:"] + [f"- {d}" for d in gctx.deals[-12:]]
+    record = gctx.promises.lines(color)
+    if record:
+        L += ["", "PROMISES MADE IN DEALS (public record; nothing enforces them):"] + record
     if gctx.chat_log:
         L += ["", "RECENT TABLE TALK (public):"] + [f"- {x}" for x in gctx.chat_log[-gctx.cfg.chat_history:]]
     L += ["", f"YOUR PRIVATE NOTEBOOK (you wrote this): {me.notes or '(empty)'}", f"YOUR CURRENT PLAN: {me.player.status(game)}"]

@@ -4,7 +4,7 @@ import { Dot } from './Bits';
 import { Cards } from './Resources';
 import { pct, planText, signed, spell } from '@/lib/format';
 import { handChange, isPrivate, produced, stolen, summarise, whyFor, type Step, type Turn } from '@/lib/replay';
-import type { Game, GameEvent, RobberPick } from '@/lib/types';
+import type { Game, GameEvent, Hand, RobberPick, Vow } from '@/lib/types';
 
 const Who = ({ game, i }: { game: Game; i: number }) => {
   const p = game.players[i], twin = game.players.filter(x => x.id === p.id).length > 1;
@@ -12,6 +12,26 @@ const Who = ({ game, i }: { game: Game; i: number }) => {
 };
 const pick = (p: RobberPick | 'hold') => (p === 'hold' ? 'hold the knight' : p.name);
 const HOW = { favourite: "its bot's favourite", listed: 'another of its options', own: 'its own idea', auto: 'left it to the bot', save: 'saving cards' };
+
+/** What a promise says, to be read after "promises". */
+function VowText({ game, v, to }: { game: Game; v: Vow; to: number | null }) {
+  const third = game.players.findIndex(p => p.seat === v.player), when = v.until ? ` until turn ${v.until}` : ` for ${v.rounds} ${v.rounds === 1 ? 'round' : 'rounds'}`;
+  const them = to == null ? 'them' : <Who game={game} i={to} />;
+  if (v.kind === 'no_robber') return <>not to rob {them}{when}</>;
+  if (v.kind === 'leave_spot') return <>not to settle on {spell(game.board, `S${v.spot}`)}{when}</>;
+  if (v.kind === 'no_trade_with') return <>not to trade with {third < 0 ? v.player : <Who game={game} i={third} />}{when}</>;
+  return <>“{spell(game.board, v.text)}”{when}</>;
+}
+
+/** Cards and promises in an offer. `to` is null when the whole table was asked. */
+export function TermsRow({ game, p, to, t }: { game: Game; p: number; to: number | null; t: { give?: Hand; get?: Hand; promise?: Vow; wants?: Vow } }) {
+  const some = (h?: Hand) => !!h && Object.keys(h).length > 0;
+  return <>
+    {(some(t.give) || some(t.get)) && <div className="terms">{some(t.give) && <>gives <Cards hand={t.give!} /> </>}wants <Cards hand={t.get!} />{!some(t.give) && <span className="muted"> (name your price)</span>}</div>}
+    {t.promise && <div className="terms">🤝 promises <VowText game={game} v={t.promise} to={to} /></div>}
+    {t.wants && <div className="terms">🤝 wants a promise <VowText game={game} v={t.wants} to={p} /></div>}
+  </>;
+}
 
 /** Something only the acting model saw. */
 function Private({ game, ev }: { game: Game; ev: GameEvent }) {
@@ -85,15 +105,31 @@ const Item = memo(function Item({ game, step, now, view, reasoning, turn, prev }
     }
     case 'offer': case 'counter': return (
       <div className={cls('deal')}><div className="line"><span><span className={`kind ${ev.type}`}>{ev.type}</span> {who} → <Who game={game} i={ev.to} /></span>{whyBtn}</div>
-        <div className="terms">gives <Cards hand={ev.give} /> wants <Cards hand={ev.get} /></div>
+        <TermsRow game={game} p={ev.p} to={ev.to} t={ev} />
         {ev.text && <div className="pitch">“{say(ev.text)}”</div>}{whyBox}</div>
+    );
+    case 'ask': return (
+      <div className={cls('deal')}><div className="line"><span><span className="kind offer">Asks the table</span> {who}</span>{whyBtn}</div>
+        <TermsRow game={game} p={ev.p} to={null} t={ev} />{ev.text && <div className="pitch">“{say(ev.text)}”</div>}{whyBox}</div>
+    );
+    case 'answer': return (
+      <div className={cls('deal answer')}><div className="line"><span><span className={`kind ${ev.decision === 'yes' ? 'accept' : ev.decision === 'offer' ? 'counter' : 'reject'}`}>{ev.decision === 'offer' ? 'answers' : ev.decision}</span> {who}{ev.decision === 'yes' && ' would do that deal'}{ev.decision === 'no' && ' passes'}</span>{whyBtn}</div>
+        {ev.decision === 'offer' && <TermsRow game={game} p={ev.p} to={ev.to} t={ev} />}{ev.text && <div className="pitch">“{say(ev.text)}”</div>}{whyBox}</div>
+    );
+    case 'promise_end': return (
+      <div className={cls(`vow ${ev.status}`)}>{ev.status === 'broken' ? '💔' : ev.status === 'kept' ? '✅' : '❔'} {who} {ev.status === 'broken' ? 'broke' : ev.status === 'kept' ? 'kept' : 'let run out'} a promise to <Who game={game} i={ev.to} />{(() => {
+        const made = game.events.find(e => e.type === 'promise' && e.promise.id === ev.id);
+        return made?.type === 'promise' && <>: <VowText game={game} v={made.promise} to={ev.to} /></>;
+      })()}{ev.claim && <span className="muted"> (says <Who game={game} i={ev.to} />)</span>}</div>
     );
     case 'reject': return <div className={cls('deal')}><div className="line"><span><span className="kind reject">No deal</span> {who} turns down <Who game={game} i={ev.to} /></span>{whyBtn}</div>{ev.text && <div className="pitch">“{say(ev.text)}”</div>}{whyBox}</div>;
     case 'accept': {
       const t = step.events.find(e => e.type === 'trade');
+      const vows = step.events.map(e => e.type === 'promise' && <div key={e.idx} className="terms">🤝 <Who game={game} i={e.p} /> promises <VowText game={game} v={e.promise} to={e.to} /></div>);
       return (
         <div className={cls('deal done')}><div className="line"><span><span className="kind accept">Deal</span> {who} accepts <Who game={game} i={ev.to} />&apos;s offer</span>{whyBtn}</div>
           {ev.text && <div className="pitch">“{say(ev.text)}”</div>}
+          {vows}
           {t?.type === 'trade' && <><div className="terms"><Who game={game} i={t.p} /> gives <Cards hand={t.give} /> · <Who game={game} i={t.to} /> gives <Cards hand={t.get} /></div>
             {reasoning && view == null && <div className="score" title="Worked out after the game. The players never see it.">Bot&apos;s rating of the deal: {game.players[t.p].name} <b className={t.dP >= 0 ? 'pos' : 'neg'}>{signed(t.dP)}</b> · {game.players[t.to].name} <b className={t.dQ >= 0 ? 'pos' : 'neg'}>{signed(t.dQ)}</b>{t.kingmaking && <> <span className="pill bad">kingmaking</span></>}</div>}</>}
           {whyBox}</div>

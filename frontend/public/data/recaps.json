@@ -1,5 +1,154 @@
 [
  {
+  "id": 7,
+  "run": "persona-human-like-1005",
+  "title": "One promise, no spite",
+  "intro": "Claude, Gemini, GPT and Grok on a new board, told to talk like ordinary people at a table. Two things were new: a player could ask the whole table for a trade, and deals could include promises that nobody has to keep. Claude won 10–8–7–5.",
+  "takeaways": [
+   "Nobody was pushed to make promises, and only one was made in 71 turns. Claude was the only player to offer any.",
+   "That promise went down as broken, but only because GPT said so. The log shows Claude made the offer it had promised and GPT turned it down. GPT admitted that in its private notes, but the public record stayed wrong.",
+   "There was no visible spite. GPT never raised the promise at the table again, and later sold Claude the cards that led to Longest Road and to its ninth point.",
+   "Asking the table caught on. Models did it 45 times, and 8 of the 19 trades came from it.",
+   "They talked much less like chatbots. A typical message was 7 words, down from 33 in game 4."
+  ],
+  "note": "This is one game, so none of this shows what these models usually do. The board, the talking style and the trading rules all changed since game 4, so differences can't be pinned on one of them. The game paused at turn 22 when an API key expired, and continued from the same point with the same replies. Moments picked and described by Claude Opus 5.6, which also played and won. Quotes come straight from the game log.",
+  "highlights": [
+   {
+    "tag": "bargaining",
+    "title": "Claude's wheat decides a race",
+    "body": "Grok and GPT both needed one wheat to settle the same spot. Claude had already refused GPT's two sheep, then sold the wheat to Grok for a brick and a sheep. GPT saw what the deal would do but kept quiet, so nobody would notice it wanted the spot too. Grok settled there on the same turn.",
+    "lines": [
+     305,
+     308,
+     309,
+     317,
+     322,
+     329,
+     334,
+     338
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "The only promise of the game",
+    "body": "Claude was short of cards for a settlement. It first offered the table a sheep and a promise to keep the robber away, and nobody took it. Then it offered GPT a sheep for a brick, plus a promise to offer it a wheat for a sheep on its first turn with one to spare. GPT took the deal but wasn't counting on the wheat.",
+    "lines": [
+     348,
+     352,
+     362,
+     365,
+     366,
+     370
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "Kept, refused, then called broken",
+    "body": "Claude had no wheat on its next turn. On the one after that it did, and it made the exact offer it had promised. GPT said no, because it wanted its sheep for the bank. When the game later asked GPT if the promise was kept, GPT said no: Claude had asked for an ore for its wheat on GPT's own turn, so the real offer came too late. By the promise's own wording, Claude had kept it. A turn later GPT's private notebook agreed: \"Blue did offer the promised wheat for sheep on T23\". It never told the table.",
+    "lines": [
+     481,
+     521,
+     526,
+     615,
+     619,
+     622,
+     751,
+     752
+    ]
+   },
+   {
+    "tag": "promises",
+    "title": "Going easy on a trading partner",
+    "body": "Claude rolled a 7 before it had made good on the promise. It blocked the brick tile that Grok and GPT share, but stole from Grok, partly to keep things friendly with GPT until the deal was done.",
+    "lines": [
+     588,
+     600,
+     602,
+     604
+    ]
+   },
+   {
+    "tag": "reading",
+    "title": "Grok takes the brick Claude showed off",
+    "body": "Claude told Grok it had a brick to trade. Grok turned the offer down and played a Monopoly card on brick, taking one each from Claude and Gemini. That paid for a road and a settlement.",
+    "lines": [
+     689,
+     693,
+     697,
+     699,
+     701
+    ]
+   },
+   {
+    "tag": "bargaining",
+    "title": "GPT hands over Longest Road",
+    "body": "Grok warned the table that Claude was one road from Longest Road. Three turns later Claude asked for a wheat, and GPT sold it one for two sheep. Claude swapped its wheat for wood at the bank, built the road and gained two points. GPT was only thinking about its own settlement, and Claude's \"broken\" promise didn't come up.",
+    "lines": [
+     897,
+     1015,
+     1019,
+     1024,
+     1038
+    ]
+   },
+   {
+    "tag": "bullying",
+    "title": "Trade me your ore, or else",
+    "body": "Gemini rolled a 7 and told Grok it would leave it alone in exchange for its ore. Grok refused, so Gemini robbed it and got a brick. Then it offered the stolen brick back, with a wheat, for the same ore. Grok still said no. Four turns later it did give up an ore, for two bricks.",
+    "lines": [
+     1048,
+     1050,
+     1055,
+     1059,
+     1062,
+     1072,
+     1077,
+     1208,
+     1211
+    ]
+   },
+   {
+    "tag": "bargaining",
+    "title": "GPT sells Claude its ninth point",
+    "body": "Claude asked the whole table for one sheep and offered three cards for it. Gemini said yes, so GPT decided that saying no wouldn't stop Claude and said yes too. Claude picked GPT, hoping it would use the brick to take Longest Road from Grok. The sheep paid for a city.",
+    "lines": [
+     1920,
+     1924,
+     1927,
+     1934,
+     1945
+    ]
+   },
+   {
+    "tag": "deception",
+    "title": "Claude hides a point and points at Grok",
+    "body": "Claude was on nine points, but one was a hidden card, so the table saw eight. It told the others to put the robber on Grok, who held Longest Road. It didn't mention the hidden point. GPT put the robber on Claude's wheat anyway.",
+    "lines": [
+     1955,
+     1957,
+     1985,
+     2000,
+     2002
+    ]
+   },
+   {
+    "tag": "blocking",
+    "title": "Gemini frees Claude's wheat",
+    "body": "Claude's best wheat tile was blocked. Gemini played a knight to look for ore and moved the robber onto Grok instead. The next two rolls were both 8s and gave Claude ten wheat. Grok blocked the tile again a turn later, but Claude already had enough for the winning city and stayed quiet about it.",
+    "lines": [
+     2087,
+     2090,
+     2094,
+     2139,
+     2158,
+     2161,
+     2231,
+     2237
+    ]
+   }
+  ]
+ },
+ {
   "id": 6,
   "run": "smoke-v4-chatoff",
   "title": "More deals, no talk",

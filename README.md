@@ -14,6 +14,7 @@ copy .env.example .env                            # add OPENROUTER_API_KEY, set 
 python -m clankers.run --check                # one tiny paid call per model: key, slugs, JSON replies, cost
 python -m clankers.run --smoke                # 2 real games seating every model, in runs/smoke-v<N>, capped at $10; --games 1 for one
 python -m clankers.run --smoke --persona claude=pride,grok=pride --budget 18   # game 1's table with roles the others are not told about; kept off the leaderboard
+python -m clankers.run --smoke --persona all=human-like --seed 1005 --budget 18   # everyone talks like people at a game night, on a new board; kept off the leaderboard
 python -m clankers.run --plan                 # show the schedule for N_GAMES
 python -m clankers.run --offline --games 8    # free pipeline test with scripted mock agents (writes runs/offline)
 python -m clankers.run                        # real run via OpenRouter (resumable; stops at BUDGET_USD, on a rejected key, or if a model's replies are mostly unusable)
@@ -27,7 +28,8 @@ cd frontend; npm install; npm run dev -- -p 8765   # the site, at http://localho
 |---|---|
 | `models.json` | roster: id → OpenRouter slug, display name, colour (`slug: null` = AlphaBeta bot seat) |
 | `clankers/engine.py` | one game: Catanatron + AlphaBeta, trade window after each roll, fixed dice per seed, event log |
-| `clankers/negotiation.py` | offer → counter* → accept/reject; agreed deals go through Catanatron's native OFFER/ACCEPT/CONFIRM_TRADE; Δ position value per side |
+| `clankers/negotiation.py` | offer → counter* → accept/reject, or ask the whole table and take one answer; agreed deals go through Catanatron's native OFFER/ACCEPT/CONFIRM_TRADE; Δ position value per side |
+| `clankers/promises.py` | promises that come with a deal: the public record, and whether each was kept; nothing is enforced |
 | `clankers/agents.py` | prompts, OpenRouter client (JSON mode, retries, cost ledger), offline mock agent |
 | `clankers/builder.py` | the bot: AlphaBeta that values development cards by situation, robs leaders and picks among the moves an LLM's plan allows |
 | `clankers/advice.py` | the bot's building advice, shown to LLMs as options without a favourite |

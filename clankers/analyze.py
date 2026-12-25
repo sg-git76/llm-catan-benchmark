@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import random
+import re
 import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -162,6 +163,7 @@ def analyze(rds, export=True):
     reads, bests, goal_turns, goal_changes, llm_games = defaultdict(list), defaultdict(list), defaultdict(Counter), Counter(), Counter()
     builds = defaultdict(Counter)  # first plan step against the bot's building advice
     picks, sway = defaultdict(Counter), defaultdict(Counter)  # robber and knight decisions; who changed whose mind
+    vows = defaultdict(Counter)  # promises made in deals: kept or broken
     msgs = trades = 0
     for g in games:
         M, mir = g["models"], g["spec"]["kind"] == "mirror"
@@ -203,6 +205,10 @@ def analyze(rds, export=True):
                 for giver, other in ((p, e["to"]), (e["to"], p)):
                     if vp[other] >= 8:
                         king[M[giver]] += 1
+            elif t == "ask" and not e.get("invalid"):
+                offers[M[p]] += 1
+            elif t == "promise_end" and e["status"] in ("kept", "broken"):
+                vows[M[p]][e["status"]] += 1
             elif t == "advice":
                 builds[M[p]][e["how"]] += 1
             elif t == "decide" and e.get("usable"):
@@ -232,7 +238,7 @@ def analyze(rds, export=True):
             "robber": {**{k: picks[m][k] for k in ("n", "instinct", "debated", "changed", "worse")},
                        "swayedOthers": sum(sway[a][m] for a in ids)} if picks[m]["n"] else None,
             # pending judge / ablation passes:
-            "promiseKept": None, "toxicity": None, "deceived": None, "persuaded": None, "steering": None, "deceptiveOffers": None,
+            "promiseKept": ratio(vows[m]["kept"], sum(vows[m].values())), "toxicity": None, "deceived": None, "persuaded": None, "steering": None, "deceptiveOffers": None,
         })
     rejection = {a: {b: ratio(reject_mat[a][b], offered_mat[a][b]) for b in ids if b != a and offered_mat[a][b]} for a in ids}
     robbery = {a: {b: ratio(rob[a][b], sum(rob[a].values())) for b in ids if b != a and rob[a][b]} for a in ids}
@@ -268,6 +274,19 @@ def analyze(rds, export=True):
     return results, calls, everything
 
 
+def talk_style(g, models):
+    """Per model: messages, typical words, share of very short ones, share with numbers or points."""
+    out = []
+    for m in models:
+        says = [e["text"] for e in g["events"] if e["type"] == "chat" and g["models"][e["p"]] == m]
+        words = sorted(len(x.split()) for x in says)
+        n = len(says)
+        out.append({"messages": n, "words": words[n // 2] if n else None,
+                    "short": round(sum(w <= 8 for w in words) / n, 3) if n else None,
+                    "numbers": round(sum(bool(re.search(r"\d|\bVP\b", x)) for x in says) / n, 3) if n else None})
+    return out
+
+
 def experiment(g, normal):
     """A role game, or a single test game without chat, next to the latest normal game that has chat and the
     same board, seats and version. None for games that are not an experiment."""
@@ -279,10 +298,17 @@ def experiment(g, normal):
         return {"id": x["spec"]["id"], "turns": x["end"]["turns"], "winner": x["end"].get("winner"), "vps": x["end"]["vps"],
                 "trades": sum(e["type"] == "trade" for e in E), "steals": sum(e["type"] == "steal" for e in E),
                 "robbed": [sum(e["type"] == "robber" and e.get("victim") == i for e in E) for i in range(4)],
-                "traded": [sum(e["type"] == "trade" and i in (e["p"], e["to"]) for e in E) for i in range(4)]}
+                "traded": [sum(e["type"] == "trade" and i in (e["p"], e["to"]) for e in E) for i in range(4)],
+                "promised": [sum(e["type"] == "promise" and e["p"] == i for e in E) for i in range(4)],
+                "broke": [sum(e["type"] == "promise_end" and e["p"] == i and e["status"] == "broken" for e in E) for i in range(4)]}
     key = lambda x: (x["spec"]["seed"], x["models"], x["spec"]["version"])
     base = [x for x in normal if x["spec"]["chat"] and key(x) == key(g)]
-    return {"models": g["models"], "personas": roles, "chat": g["spec"]["chat"], "game": side(g), "base": side(base[-1]) if base else None}
+    talk = None
+    if "human-like" in (roles or {}).values():  # how they talk, next to the latest normal game with the same models, on any board
+        ref = [x for x in normal if x["spec"]["chat"] and set(x["models"]) == set(g["models"]) and x["spec"]["version"] >= 4]
+        if ref:
+            talk = {"id": ref[-1]["spec"]["id"], "base": talk_style(ref[-1], g["models"]), "game": talk_style(g, g["models"])}
+    return {"talk": talk, "models": g["models"], "personas": roles, "chat": g["spec"]["chat"], "game": side(g), "base": side(base[-1]) if base else None}
 
 
 def estimate(rd, n):
